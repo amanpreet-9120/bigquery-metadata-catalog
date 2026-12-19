@@ -1,0 +1,102 @@
+# BigQuery metadata catalog
+
+One place that lists every final BigQuery table and view, what it means, who owns it, who can
+read it and what is still missing, rebuilt from BigQuery itself so it doesn't drift. An MCP
+server lets an AI agent search it and read table descriptions, limited to what its caller can see.
+
+## What it builds
+
+| Object | What it holds |
+|---|---|
+| `meta.catalog` | One row per final table or view: description, owner, domain, grain, refresh, certified, columns (with descriptions and policy tags), access grants and gaps |
+| `meta.catalog_gaps` | Tables with no description, columns with no description, no owner or no access grants |
+| `meta.catalog_tables`, `meta.catalog_columns` | Generated from `INFORMATION_SCHEMA` (TABLES, TABLE_OPTIONS, VIEWS, COLUMN_FIELD_PATHS) |
+| `meta.catalog_access` | Dataset access lists, table IAM policies and Fine-Grained Reader on policy tags |
+| `meta.catalog_business_context` | The business-context aspect from Knowledge Catalog |
+
+Descriptions stay on the tables and columns themselves. The catalog only collects them, so a
+description written once also reaches Gemini in BigQuery and any BI tool that reads it.
+
+## How it fits together
+
+```
+BigQuery INFORMATION_SCHEMA ─┐
+Dataset access + table IAM ──┼─> catalog.build (daily) ─> meta.catalog ─> MCP server ─> AI agent
+Policy tag readers ──────────┤                          └> meta.catalog_gaps ─> owners
+Knowledge Catalog aspect ────┘
+```
+
+## Try it in your own project
+
+You need a Google Cloud project with billing (policy tags need it), `gcloud` signed in, and
+Python 3.11 or later.
+
+```bash
+pip install -r requirements.txt
+cp config/catalog.example.json config/catalog.json   # set project, region, datasets
+gcloud auth application-default login
+
+# 1. Sample tables for a made-up events company, plus a policy tag on two contact columns
+python -m sample_data.load --config config/catalog.json --reader group:crm-team@example.com
+
+# 2. Business-context aspect type, attached to one table
+PROJECT=your-gcp-project REGION=eu ./knowledge_catalog/setup.sh
+
+# 3. Build the catalog
+python -m catalog.build --config config/catalog.json
+```
+
+Then in BigQuery:
+
+```sql
+SELECT full_name, owner, certified, gaps FROM meta.catalog ORDER BY full_name;
+SELECT * FROM meta.catalog_gaps;
+```
+
+The sample leaves some gaps on purpose: `vendor_payments` has no owner and an undocumented
+column, and the `v_monthly_margin` view has no description.
+
+## The MCP server
+
+```bash
+CATALOG_CONFIG=config/catalog.json CATALOG_CALLER=analytics-agent@your-gcp-project.iam.gserviceaccount.com \
+  python -m mcp_server.server
+```
+
+Two tools: `search_catalog(query)` and `describe_table(table)`. The caller's groups come from
+`llm_callers` in the config. Tables the caller can't read never appear, and columns behind a
+policy tag the caller doesn't hold are left out of `describe_table`. To try it without Google
+Cloud, point `CATALOG_FILE` at `sample_data/catalog_export.json`.
+
+Add it to Claude Desktop or Claude Code as a stdio server with the same command and variables.
+
+## Permissions for the build
+
+- `roles/bigquery.metadataViewer` on the final datasets (descriptions, access lists, table IAM)
+- `roles/datacatalog.viewer` (policy tag names and readers)
+- `roles/dataplex.catalogViewer` (business-context aspects)
+- `roles/bigquery.dataEditor` on the catalog dataset and `roles/bigquery.jobUser` on the project
+
+## Running it on a schedule
+
+The SQL files (`sql/02` to `sql/04`) can run as BigQuery scheduled queries. The two collectors
+need Python, so the simplest setup is the whole `catalog.build` as a Cloud Run job triggered daily
+by Cloud Scheduler.
+
+## Limits
+
+- Project-level and folder-level roles are not expanded per table; use the IAM policy analyzer for those.
+- Search is plain word overlap, fine for a few hundred tables. Larger catalogs want vector search.
+- Row-level access policies and data masking rules are not collected yet.
+
+See [docs/comparison.md](docs/comparison.md) for when to use a hand-kept registry, this generated
+catalog, Knowledge Catalog or a semantic layer.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+The tests cover the access rules, the column filtering for agents, the business-context checks,
+and that every SQL file renders and parses as BigQuery SQL. They don't call Google Cloud.

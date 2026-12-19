@@ -1,0 +1,10 @@
+# Business context for one table. Replace your-gcp-project, then attach it with the
+# command in knowledge_catalog/setup.sh. The key is <project>.<aspect location>.<aspect type>.
+your-gcp-project.global.business-context:
+  data:
+    owner: group:data-team@example.com
+    domain: bookings
+    grain: one booking per event
+    refresh_cadence: daily
+    certified: true
+    llm_notes: Filter on event_date for event questions and booked_at for sales questions.

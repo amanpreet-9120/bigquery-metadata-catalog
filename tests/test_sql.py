@@ -1,0 +1,40 @@
+"""The SQL files render for any valid config and parse as BigQuery SQL."""
+import pytest
+import sqlglot
+
+from catalog import sql_render
+from catalog.config import Config
+from pathlib import Path
+
+SAMPLE = Path(sql_render.SQL_DIR).parent / "sample_data" / "01_sample_tables.sql"
+
+
+@pytest.mark.parametrize("path", sql_render.sql_files() + [SAMPLE], ids=lambda p: p.name)
+def test_files_render_and_parse(path, cfg):
+    text = sql_render.render(path.read_text(), cfg)
+    assert "${" not in text
+    for stmt in sql_render.statements(text):
+        sqlglot.parse_one(stmt, read="bigquery")
+
+
+def test_dataset_list_is_a_quoted_array(cfg):
+    assert sql_render.values(cfg)["final_datasets"] == "['sales_final', 'ops_final']"
+
+
+def test_unknown_placeholder_fails(cfg):
+    with pytest.raises(KeyError):
+        sql_render.render("SELECT ${nope}", cfg)
+
+
+@pytest.mark.parametrize("bad", ["x`; DROP", "a b", "x'y"])
+def test_config_rejects_names_that_could_change_the_sql(bad):
+    with pytest.raises(ValueError):
+        Config(project=bad, region="eu", catalog_dataset="meta", final_datasets=("d",))
+    with pytest.raises(ValueError):
+        Config(project="p", region="eu", catalog_dataset="meta", final_datasets=(bad,))
+
+
+def test_catalog_only_reads_final_datasets(cfg):
+    for name in ("02_tables.sql", "03_columns.sql"):
+        text = sql_render.render((sql_render.SQL_DIR / name).read_text(), cfg)
+        assert "IN UNNEST(['sales_final', 'ops_final'])" in text

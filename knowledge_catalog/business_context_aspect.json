@@ -1,0 +1,50 @@
+{
+  "name": "business-context",
+  "type": "record",
+  "recordFields": [
+    {
+      "name": "owner",
+      "type": "string",
+      "index": 1,
+      "annotations": {"displayName": "Owner", "description": "Person or team answerable for this table, as an email or group."},
+      "constraints": {"required": true}
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "index": 2,
+      "annotations": {"displayName": "Domain", "description": "Business area, for example bookings, vendors or finance."}
+    },
+    {
+      "name": "grain",
+      "type": "string",
+      "index": 3,
+      "annotations": {"displayName": "Grain", "description": "What one row represents, for example one booking per event date."}
+    },
+    {
+      "name": "refresh_cadence",
+      "type": "enum",
+      "index": 4,
+      "annotations": {"displayName": "Refresh cadence"},
+      "enumValues": [
+        {"name": "hourly", "index": 1},
+        {"name": "daily", "index": 2},
+        {"name": "weekly", "index": 3},
+        {"name": "monthly", "index": 4},
+        {"name": "ad_hoc", "index": 5}
+      ]
+    },
+    {
+      "name": "certified",
+      "type": "bool",
+      "index": 5,
+      "annotations": {"displayName": "Certified", "description": "The owner has signed this table off for reporting and AI use."}
+    },
+    {
+      "name": "llm_notes",
+      "type": "string",
+      "index": 6,
+      "annotations": {"displayName": "Notes for AI agents", "description": "Short guidance an agent should follow, for example which date column to filter on."}
+    }
+  ]
+}
