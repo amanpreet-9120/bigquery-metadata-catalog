@@ -1,0 +1,139 @@
+"""Does the catalog change which table an agent picks?
+
+    python3 -m eval.run [--selector lexical|claude]
+
+Runs the same fifteen questions three times, changing only how much metadata
+the selector can see, and reports how often it picks the table that should
+answer the question.
+
+This is the question worth asking before spending a quarter on a catalog, and
+it is answerable in an afternoon on any warehouse: write down thirty real
+questions, write down the table each should use, and measure.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import yaml
+
+from eval.conditions import LEVELS, describe_gaps, load_tables
+from eval.select import build
+
+ROOT = Path(__file__).resolve().parent
+EXPORT = ROOT.parent / "sample_data" / "catalog_export.json"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--selector", default="lexical", choices=["lexical", "claude"])
+    ap.add_argument("--questions", default=str(ROOT / "questions.yaml"))
+    ap.add_argument("--export", default=str(EXPORT))
+    ap.add_argument("--out", default=str(ROOT / "results.json"))
+    args = ap.parse_args()
+
+    tables = load_tables(args.export)
+    questions = yaml.safe_load(Path(args.questions).read_text(encoding="utf-8"))
+
+    runs = {}
+    for level in LEVELS:
+        selector = build(args.selector, tables, level)
+        rows = []
+        for q in questions:
+            choice = selector.choose(q["question"], tables, level)
+            rows.append(
+                {
+                    "id": q["id"],
+                    "question": q["question"],
+                    "expected": q["answer"],
+                    "chose": choice.table,
+                    "correct": choice.table == q["answer"],
+                    "runner_up": choice.runner_up,
+                    "margin": choice.margin,
+                    "tags": q.get("tags") or [],
+                }
+            )
+        runs[level] = rows
+
+    print(_table(runs, questions, selector_name=args.selector))
+    print("\nGaps the catalog reports on this warehouse\n")
+    print(describe_gaps(tables))
+
+    Path(args.out).write_text(
+        json.dumps({"selector": args.selector, "runs": runs}, indent=2), encoding="utf-8"
+    )
+    print(f"\nwritten to {args.out}")
+
+
+def _table(runs: dict, questions: list[dict], selector_name: str) -> str:
+    total = len(questions)
+    lines = [
+        f"Which table does the agent pick?  ({total} questions, selector: {selector_name})",
+        "=" * 62,
+        "",
+        f"{'metadata the agent can see':<34}{'right':>7}{'of':>4}{'':>2}{'share':>7}",
+        "-" * 56,
+    ]
+    labels = {
+        "names": "table and column names only",
+        "descriptions": "plus descriptions",
+        "catalog": "plus owner, grain, certification",
+    }
+    for level in runs:
+        right = sum(1 for r in runs[level] if r["correct"])
+        lines.append(f"{labels[level]:<34}{right:>7}{total:>4}{'':>2}{right / total:>7.2f}")
+
+    # Which questions the catalog rescued, and which it broke. Both are worth
+    # printing: a change that fixes four and breaks one is a different
+    # proposition from one that fixes five.
+    first, last = runs["names"], runs["catalog"]
+    fixed = [a["id"] for a, b in zip(first, last) if not a["correct"] and b["correct"]]
+    broke = [a["id"] for a, b in zip(first, last) if a["correct"] and not b["correct"]]
+    lines += ["", f"fixed by the catalog: {', '.join(fixed) or 'none'}"]
+    lines.append(f"broken by the catalog: {', '.join(broke) or 'none'}")
+
+    still = [r for r in last if not r["correct"]]
+    if still:
+        lines += ["", "Still wrong with the full catalog:", ""]
+        for r in still:
+            tags = f" [{', '.join(r['tags'])}]" if r["tags"] else ""
+            lines.append(f"  {r['id']}  {r['question']}")
+            lines.append(f"        wanted {r['expected']}, chose {r['chose']}{tags}")
+
+    lines += [
+        "",
+        "The selector, the questions and the scoring are identical across the three",
+        "rows. The only thing that changes is how much the agent is told about each",
+        "table, so the difference is the metadata and nothing else.",
+    ]
+    if selector_name == "lexical":
+        lines += [
+            "",
+            "Reading this with the offline selector",
+            "",
+            "  The selector above matches words. It does not reason, and the result",
+            "  shows what that costs: richer metadata makes it WORSE, not better.",
+            "",
+            "  The reason is worth more than the number. A description mentions",
+            "  concepts the table does not answer for. The monthly margin view says",
+            "  it excludes cancelled bookings, so a question about cancelled bookings",
+            "  matches it strongly, and the view cannot answer that question at all.",
+            "  Names alone never create that confusion because names say less.",
+            "",
+            "  The fields that would fix it are in the catalog already: the grain, and",
+            "  that the thing is a view and already aggregated. Those need interpreting,",
+            "  not matching, so they help a model and do nothing for a term scorer.",
+            "",
+            "  The practical question for any team with a catalog: is your agent",
+            "  choosing tables by similarity or by reading? If it is similarity, more",
+            "  description can be making selection worse, and nobody would know,",
+            "  because nothing fails. Run with --selector claude to measure the other",
+            "  half.",
+        ]
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    main()

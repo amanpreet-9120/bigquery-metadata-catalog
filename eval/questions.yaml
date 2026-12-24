@@ -1,0 +1,114 @@
+# Fifteen questions a person would actually ask this warehouse, and the table
+# that should answer each one.
+#
+# The point of the set is not that the questions are hard. It is that several
+# of them are plausibly answerable by the wrong table, which is how agents get
+# numbers wrong in practice: not by failing, but by choosing confidently and
+# being believed.
+#
+# tags
+#   confusable   more than one table looks right from its name alone
+#   gap          the column that answers it has no description
+#   uncertified  the tempting table is staging, not a published source
+#   grain        the right table at the wrong grain double counts
+#   permission   the answer includes a policy-tagged column
+#
+# answer is the table that should be selected. Where a question needs a join,
+# the driving table is the answer, because that is the choice being measured.
+
+- id: q01
+  question: How many bookings were confirmed in November?
+  answer: sales_final.bookings
+  why: status and booked_at are both on bookings.
+  tags: []
+
+- id: q02
+  question: What is the total contract value signed this quarter?
+  answer: sales_final.bookings
+  why: contract_value by booked_at, which is the signing date rather than the event date.
+  tags: [confusable]
+
+- id: q03
+  question: How much did we pay vendors last month?
+  answer: ops_final.vendor_payments
+  why: amount by paid_on.
+  tags: [gap]
+
+- id: q04
+  question: What did we keep after paying suppliers, period by period?
+  answer: ops_final.v_monthly_margin
+  why: >
+    the view already nets vendor cost against revenue and excludes cancelled
+    bookings. Phrased without the words margin or month, because a question
+    that repeats the table's own name is answerable from the name alone and
+    tells you nothing about whether the metadata helped.
+  tags: [confusable]
+
+- id: q05
+  question: How many customers are based outside the UAE?
+  answer: sales_final.customers
+  why: country is only on customers.
+  tags: []
+
+- id: q06
+  question: Which city hosts the most events?
+  answer: sales_final.bookings
+  why: venue_city is the event location, not the customer's country.
+  tags: [confusable]
+
+- id: q07
+  question: How many leads came in last week?
+  answer: sales_staging.raw_leads
+  why: the only table holding leads, and it is staging with no published schema.
+  tags: [uncertified]
+
+- id: q08
+  question: On average, how much is a wedding we sell worth?
+  answer: sales_final.bookings
+  why: contract_value, one row per event. Phrased without the table's own name.
+  tags: []
+
+- id: q09
+  question: Which vendor have we paid the most?
+  answer: ops_final.vendor_payments
+  why: vendor_name and amount.
+  tags: [gap]
+
+- id: q10
+  question: How many events are happening next month?
+  answer: sales_final.bookings
+  why: event_date, not booked_at. The two dates answer different questions.
+  tags: [confusable]
+
+- id: q11
+  question: What did we bill in November?
+  answer: sales_final.bookings
+  why: billing follows the signing date on bookings. The margin view is keyed on event month, so it answers a different question.
+  tags: [confusable]
+
+- id: q12
+  question: How many customers placed their first booking this year?
+  answer: sales_final.customers
+  why: first_booking_date is maintained on the customer, not derived at query time.
+  tags: [confusable]
+
+- id: q13
+  question: What is the total contract value of bookings that used a particular florist?
+  answer: sales_final.bookings
+  why: >
+    bookings joined to vendor_payments, but bookings is one row per event and
+    payments are many per booking, so summing contract_value after the join
+    double counts. The grain on bookings is what warns you.
+  tags: [grain, confusable]
+
+- id: q14
+  question: Give me the phone numbers of customers with an event in Dubai.
+  answer: sales_final.customers
+  why: phone carries the contact_details policy tag, so the answer depends on who is asking.
+  tags: [permission]
+
+- id: q15
+  question: How many bookings were cancelled?
+  answer: sales_final.bookings
+  why: status.
+  tags: []

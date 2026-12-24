@@ -12,14 +12,45 @@
     "certified": true,
     "llm_notes": "Filter on event_date for event questions and booked_at for sales questions.",
     "columns": [
-      {"name": "booking_id", "data_type": "STRING", "description": "Unique booking reference.", "policy_tags": []},
-      {"name": "customer_id", "data_type": "STRING", "description": "Customer who made the booking. Joins to customers.customer_id.", "policy_tags": []},
-      {"name": "event_date", "data_type": "DATE", "description": "Date of the event.", "policy_tags": []},
-      {"name": "booked_at", "data_type": "TIMESTAMP", "description": "When the booking was confirmed.", "policy_tags": []},
-      {"name": "contract_value", "data_type": "NUMERIC", "description": "Signed contract value in AED, before discounts.", "policy_tags": []}
+      {
+        "name": "booking_id",
+        "data_type": "STRING",
+        "description": "Unique booking reference.",
+        "policy_tags": []
+      },
+      {
+        "name": "customer_id",
+        "data_type": "STRING",
+        "description": "Customer who made the booking. Joins to customers.customer_id.",
+        "policy_tags": []
+      },
+      {
+        "name": "event_date",
+        "data_type": "DATE",
+        "description": "Date of the event.",
+        "policy_tags": []
+      },
+      {
+        "name": "booked_at",
+        "data_type": "TIMESTAMP",
+        "description": "When the booking was confirmed.",
+        "policy_tags": []
+      },
+      {
+        "name": "contract_value",
+        "data_type": "NUMERIC",
+        "description": "Signed contract value in AED, before discounts.",
+        "policy_tags": []
+      }
     ],
     "access": [
-      {"level": "dataset", "principal": "group:analysts@example.com", "role": "READER", "column_name": null, "policy_tag": null}
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
     ],
     "gaps": []
   },
@@ -36,15 +67,57 @@
     "certified": false,
     "llm_notes": null,
     "columns": [
-      {"name": "customer_id", "data_type": "STRING", "description": "Unique customer id.", "policy_tags": []},
-      {"name": "email", "data_type": "STRING", "description": "Contact email.", "policy_tags": ["projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"]},
-      {"name": "phone", "data_type": "STRING", "description": "Contact phone.", "policy_tags": ["projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"]},
-      {"name": "country", "data_type": "STRING", "description": "Country of residence.", "policy_tags": []}
+      {
+        "name": "customer_id",
+        "data_type": "STRING",
+        "description": "Unique customer id.",
+        "policy_tags": []
+      },
+      {
+        "name": "email",
+        "data_type": "STRING",
+        "description": "Contact email.",
+        "policy_tags": [
+          "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+        ]
+      },
+      {
+        "name": "phone",
+        "data_type": "STRING",
+        "description": "Contact phone.",
+        "policy_tags": [
+          "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+        ]
+      },
+      {
+        "name": "country",
+        "data_type": "STRING",
+        "description": "Country of residence.",
+        "policy_tags": []
+      }
     ],
     "access": [
-      {"level": "dataset", "principal": "group:analysts@example.com", "role": "READER", "column_name": null, "policy_tag": null},
-      {"level": "policy_tag", "principal": "group:crm-team@example.com", "role": "roles/datacatalog.categoryFineGrainedReader", "column_name": "email", "policy_tag": "contact_details"},
-      {"level": "policy_tag", "principal": "group:crm-team@example.com", "role": "roles/datacatalog.categoryFineGrainedReader", "column_name": "phone", "policy_tag": "contact_details"}
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "policy_tag",
+        "principal": "group:crm-team@example.com",
+        "role": "roles/datacatalog.categoryFineGrainedReader",
+        "column_name": "email",
+        "policy_tag": "contact_details"
+      },
+      {
+        "level": "policy_tag",
+        "principal": "group:crm-team@example.com",
+        "role": "roles/datacatalog.categoryFineGrainedReader",
+        "column_name": "phone",
+        "policy_tag": "contact_details"
+      }
     ],
     "gaps": []
   },
@@ -61,12 +134,114 @@
     "certified": false,
     "llm_notes": null,
     "columns": [
-      {"name": "payment_id", "data_type": "STRING", "description": "Unique payment id.", "policy_tags": []},
-      {"name": "amount", "data_type": "NUMERIC", "description": null, "policy_tags": []}
+      {
+        "name": "payment_id",
+        "data_type": "STRING",
+        "description": "Unique payment id.",
+        "policy_tags": []
+      },
+      {
+        "name": "amount",
+        "data_type": "NUMERIC",
+        "description": null,
+        "policy_tags": []
+      }
     ],
     "access": [
-      {"level": "dataset", "principal": "group:finance@example.com", "role": "READER", "column_name": null, "policy_tag": null}
+      {
+        "level": "dataset",
+        "principal": "group:finance@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
     ],
-    "gaps": ["1 of 5 columns have no description", "no owner"]
+    "gaps": [
+      "1 of 5 columns have no description",
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.sales_staging.raw_leads",
+    "dataset_id": "sales_staging",
+    "table_name": "raw_leads",
+    "table_type": "BASE TABLE",
+    "description": null,
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "payload",
+        "data_type": "STRING",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "loaded_at",
+        "data_type": "TIMESTAMP",
+        "description": null,
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:data-team@example.com",
+        "role": "WRITER",
+        "resource": "sales_staging"
+      }
+    ],
+    "gaps": [
+      "no description",
+      "no owner",
+      "no grain",
+      "columns with no description"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.ops_final.v_monthly_margin",
+    "dataset_id": "ops_final",
+    "table_name": "v_monthly_margin",
+    "table_type": "VIEW",
+    "description": "Revenue and vendor cost by event month, cancelled bookings excluded.",
+    "owner": "group:data-team@example.com",
+    "domain": "finance",
+    "grain": "one row per event month",
+    "refresh_cadence": "daily",
+    "certified": true,
+    "llm_notes": "Keyed on the month of the event, not the month the booking was signed.",
+    "columns": [
+      {
+        "name": "event_month",
+        "data_type": "DATE",
+        "description": "Month of the event, truncated.",
+        "policy_tags": []
+      },
+      {
+        "name": "revenue",
+        "data_type": "NUMERIC",
+        "description": "Sum of contract value for non-cancelled bookings.",
+        "policy_tags": []
+      },
+      {
+        "name": "vendor_cost",
+        "data_type": "NUMERIC",
+        "description": "Sum of vendor payments against those bookings.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "resource": "ops_final"
+      }
+    ],
+    "gaps": []
   }
 ]

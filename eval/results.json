@@ -1,0 +1,530 @@
+{
+  "selector": "lexical",
+  "runs": {
+    "names": [
+      {
+        "id": "q01",
+        "question": "How many bookings were confirmed in November?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.7979,
+        "tags": []
+      },
+      {
+        "id": "q02",
+        "question": "What is the total contract value signed this quarter?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 2.4276,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q03",
+        "question": "How much did we pay vendors last month?",
+        "expected": "ops_final.vendor_payments",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 1.1215,
+        "tags": [
+          "gap"
+        ]
+      },
+      {
+        "id": "q04",
+        "question": "What did we keep after paying suppliers, period by period?",
+        "expected": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": true,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q05",
+        "question": "How many customers are based outside the UAE?",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.5167,
+        "tags": []
+      },
+      {
+        "id": "q06",
+        "question": "Which city hosts the most events?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.0419,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q07",
+        "question": "How many leads came in last week?",
+        "expected": "sales_staging.raw_leads",
+        "chose": "sales_staging.raw_leads",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.5314,
+        "tags": [
+          "uncertified"
+        ]
+      },
+      {
+        "id": "q08",
+        "question": "On average, how much is a wedding we sell worth?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": []
+      },
+      {
+        "id": "q09",
+        "question": "Which vendor have we paid the most?",
+        "expected": "ops_final.vendor_payments",
+        "chose": "ops_final.vendor_payments",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 0.1586,
+        "tags": [
+          "gap"
+        ]
+      },
+      {
+        "id": "q10",
+        "question": "How many events are happening next month?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.3221,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q11",
+        "question": "What did we bill in November?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q12",
+        "question": "How many customers placed their first booking this year?",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.bookings",
+        "correct": false,
+        "runner_up": "sales_final.customers",
+        "margin": 1.2812,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q13",
+        "question": "What is the total contract value of bookings that used a particular florist?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 4.2255,
+        "tags": [
+          "grain",
+          "confusable"
+        ]
+      },
+      {
+        "id": "q14",
+        "question": "Give me the phone numbers of customers with an event in Dubai.",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.1875,
+        "tags": [
+          "permission"
+        ]
+      },
+      {
+        "id": "q15",
+        "question": "How many bookings were cancelled?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.7979,
+        "tags": []
+      }
+    ],
+    "descriptions": [
+      {
+        "id": "q01",
+        "question": "How many bookings were confirmed in November?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.6754,
+        "tags": []
+      },
+      {
+        "id": "q02",
+        "question": "What is the total contract value signed this quarter?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.9895,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q03",
+        "question": "How much did we pay vendors last month?",
+        "expected": "ops_final.vendor_payments",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 2.2549,
+        "tags": [
+          "gap"
+        ]
+      },
+      {
+        "id": "q04",
+        "question": "What did we keep after paying suppliers, period by period?",
+        "expected": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": true,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q05",
+        "question": "How many customers are based outside the UAE?",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.2004,
+        "tags": []
+      },
+      {
+        "id": "q06",
+        "question": "Which city hosts the most events?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.0905,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q07",
+        "question": "How many leads came in last week?",
+        "expected": "sales_staging.raw_leads",
+        "chose": "sales_staging.raw_leads",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 2.1123,
+        "tags": [
+          "uncertified"
+        ]
+      },
+      {
+        "id": "q08",
+        "question": "On average, how much is a wedding we sell worth?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": []
+      },
+      {
+        "id": "q09",
+        "question": "Which vendor have we paid the most?",
+        "expected": "ops_final.vendor_payments",
+        "chose": "ops_final.vendor_payments",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 0.0503,
+        "tags": [
+          "gap"
+        ]
+      },
+      {
+        "id": "q10",
+        "question": "How many events are happening next month?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 2.3957,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q11",
+        "question": "What did we bill in November?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q12",
+        "question": "How many customers placed their first booking this year?",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.bookings",
+        "correct": false,
+        "runner_up": "sales_final.customers",
+        "margin": 0.0498,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q13",
+        "question": "What is the total contract value of bookings that used a particular florist?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.0784,
+        "tags": [
+          "grain",
+          "confusable"
+        ]
+      },
+      {
+        "id": "q14",
+        "question": "Give me the phone numbers of customers with an event in Dubai.",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.132,
+        "tags": [
+          "permission"
+        ]
+      },
+      {
+        "id": "q15",
+        "question": "How many bookings were cancelled?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.6224,
+        "tags": []
+      }
+    ],
+    "catalog": [
+      {
+        "id": "q01",
+        "question": "How many bookings were confirmed in November?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.78,
+        "tags": []
+      },
+      {
+        "id": "q02",
+        "question": "What is the total contract value signed this quarter?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 2.1535,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q03",
+        "question": "How much did we pay vendors last month?",
+        "expected": "ops_final.vendor_payments",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 2.3769,
+        "tags": [
+          "gap"
+        ]
+      },
+      {
+        "id": "q04",
+        "question": "What did we keep after paying suppliers, period by period?",
+        "expected": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": true,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q05",
+        "question": "How many customers are based outside the UAE?",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.1932,
+        "tags": []
+      },
+      {
+        "id": "q06",
+        "question": "Which city hosts the most events?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.0312,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q07",
+        "question": "How many leads came in last week?",
+        "expected": "sales_staging.raw_leads",
+        "chose": "sales_staging.raw_leads",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.9716,
+        "tags": [
+          "uncertified"
+        ]
+      },
+      {
+        "id": "q08",
+        "question": "On average, how much is a wedding we sell worth?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": []
+      },
+      {
+        "id": "q09",
+        "question": "Which vendor have we paid the most?",
+        "expected": "ops_final.vendor_payments",
+        "chose": "ops_final.vendor_payments",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 0.0594,
+        "tags": [
+          "gap"
+        ]
+      },
+      {
+        "id": "q10",
+        "question": "How many events are happening next month?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 2.4676,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q11",
+        "question": "What did we bill in November?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 0.0,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q12",
+        "question": "How many customers placed their first booking this year?",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.bookings",
+        "correct": false,
+        "runner_up": "sales_final.customers",
+        "margin": 0.0864,
+        "tags": [
+          "confusable"
+        ]
+      },
+      {
+        "id": "q13",
+        "question": "What is the total contract value of bookings that used a particular florist?",
+        "expected": "sales_final.bookings",
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.2432,
+        "tags": [
+          "grain",
+          "confusable"
+        ]
+      },
+      {
+        "id": "q14",
+        "question": "Give me the phone numbers of customers with an event in Dubai.",
+        "expected": "sales_final.customers",
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.5833,
+        "tags": [
+          "permission"
+        ]
+      },
+      {
+        "id": "q15",
+        "question": "How many bookings were cancelled?",
+        "expected": "sales_final.bookings",
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.5326,
+        "tags": []
+      }
+    ]
+  }
+}

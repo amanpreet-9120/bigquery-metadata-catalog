@@ -1,8 +1,16 @@
 # BigQuery metadata catalog
 
-One place that lists every final BigQuery table and view, what it means, who owns it, who can
-read it and what is still missing, rebuilt from BigQuery itself so it doesn't drift. An MCP
-server lets an AI agent search it and read table descriptions, limited to what its caller can see.
+Owner, grain and business context held in Google Knowledge Catalog, joined to everything
+BigQuery already knows about itself, and served to an AI agent over MCP as the person asking
+rather than as the service account.
+
+One place that lists every final table and view, what it means, who owns it, who can read it
+and what is still missing. Everything is rebuilt from `INFORMATION_SCHEMA`, dataset access and
+table IAM, so it cannot drift away from the warehouse. There is also an evaluation that asks
+whether any of it changes the table an agent picks, which is the only question that decides
+whether a catalog is worth maintaining.
+
+Runs on sample data for an invented events company. Nothing here needs a key to read.
 
 ## What it builds
 
@@ -25,6 +33,41 @@ Dataset access + table IAM ──┼─> catalog.build (daily) ─> meta.catalog
 Policy tag readers ──────────┤                          └> meta.catalog_gaps ─> owners
 Knowledge Catalog aspect ────┘
 ```
+
+## Does the catalog change which table the agent picks?
+
+```
+python3 -m eval.run
+```
+
+Fifteen questions a person would really ask this warehouse, each with the table that should
+answer it, run three times over the same questions and the same selector, changing only how
+much the agent is told:
+
+| what the agent can see | right |
+|---|---|
+| table and column names only | 9 / 15 |
+| plus descriptions | 8 / 15 |
+| plus owner, grain, certification | 8 / 15 |
+
+Richer metadata makes it worse, and the reason matters more than the number. The selector that
+produces this table matches words rather than reading them. The monthly margin view's
+description says it excludes cancelled bookings, so "how many bookings were cancelled" matches
+it strongly, and that view cannot answer the question at all. Names alone never create that
+confusion, because names say less.
+
+The fields that would fix it are already in the catalog: the grain, and the fact that the thing
+is a view and already aggregated. Both need interpreting rather than matching, so they help a
+model and do nothing for a term scorer.
+
+Which gives the practical question for any team that has built one. Is your agent choosing
+tables by similarity or by reading them? If it is similarity, more description may be making
+selection worse, and nobody would notice, because nothing fails. `--selector claude` measures
+the other half.
+
+The questions live in [eval/questions.yaml](eval/questions.yaml) and several are deliberately
+confusable, which is how this goes wrong in practice: not the agent failing, but the agent
+choosing confidently and being believed.
 
 ## Try it in your own project
 

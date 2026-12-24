@@ -4,3 +4,4 @@ google-cloud-dataplex>=2.0
 mcp>=2.0
 sqlglot>=25
 pytest>=8
+pyyaml>=6

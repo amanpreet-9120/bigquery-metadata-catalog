@@ -1,0 +1,129 @@
+"""What an agent is shown about each table, at three levels of catalog.
+
+The question this directory answers is whether the catalog is worth
+maintaining. The only way to answer it is to hold the agent and the questions
+still and change what metadata it can see.
+
+Three conditions, each a superset of the one before:
+
+  names         table and column names. What an agent gets from a warehouse
+                with no catalog at all.
+  descriptions  plus the table and column descriptions. What most teams have
+                after someone spends a week writing them.
+  catalog       plus owner, grain, certification, domain, refresh cadence and
+                the business-context aspect. What Knowledge Catalog holds.
+
+The text produced here is the entire difference between the three runs. The
+selector, the questions and the scoring are identical, so any change in the
+result comes from the metadata and nothing else.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+LEVELS = ("names", "descriptions", "catalog")
+
+
+@dataclass
+class Table:
+    full_name: str
+    dataset_id: str
+    table_name: str
+    columns: list[dict]
+    description: str | None = None
+    owner: str | None = None
+    grain: str | None = None
+    domain: str | None = None
+    refresh_cadence: str | None = None
+    certified: bool | None = None
+    table_type: str | None = None
+
+    @property
+    def short_name(self) -> str:
+        return f"{self.dataset_id}.{self.table_name}"
+
+    def text(self, level: str) -> str:
+        """What the agent sees about this table at this level."""
+        if level not in LEVELS:
+            raise ValueError(f"unknown level: {level}")
+
+        lines = [self.short_name]
+        lines += [c["name"] for c in self.columns]
+
+        if level == "names":
+            return "\n".join(lines)
+
+        if self.description:
+            lines.append(self.description)
+        for c in self.columns:
+            if c.get("description"):
+                lines.append(f"{c['name']}: {c['description']}")
+
+        if level == "descriptions":
+            return "\n".join(lines)
+
+        # The catalog level. Written as plain sentences rather than a field
+        # dump, because that is how it reaches a model: in a prompt, where a
+        # label on its own carries less than a sentence that uses it.
+        if self.grain:
+            lines.append(f"Each row is {self.grain}.")
+        if self.certified is True:
+            lines.append("This is a certified, published table.")
+        elif self.certified is False:
+            lines.append("Not certified. Check before using it for a reported number.")
+        if self.owner:
+            lines.append(f"Owned by {self.owner}.")
+        if self.domain:
+            lines.append(f"Domain: {self.domain}.")
+        if self.refresh_cadence:
+            lines.append(f"Refreshed {self.refresh_cadence}.")
+        if self.table_type and self.table_type.upper() == "VIEW":
+            lines.append("This is a view, already aggregated.")
+        return "\n".join(lines)
+
+    def gaps(self) -> list[str]:
+        out = []
+        if not self.description:
+            out.append("no table description")
+        if not self.owner:
+            out.append("no owner")
+        if not self.grain:
+            out.append("no grain")
+        missing = [c["name"] for c in self.columns if not c.get("description")]
+        if missing:
+            out.append(f"columns with no description: {', '.join(missing)}")
+        return out
+
+
+def load_tables(path: str | Path) -> list[Table]:
+    """Read the catalog export that `catalog.build` produces."""
+    records = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [
+        Table(
+            full_name=r["full_name"],
+            dataset_id=r["dataset_id"],
+            table_name=r["table_name"],
+            columns=r.get("columns") or [],
+            description=r.get("description"),
+            owner=r.get("owner"),
+            grain=r.get("grain"),
+            domain=r.get("domain"),
+            refresh_cadence=r.get("refresh_cadence"),
+            certified=r.get("certified"),
+            table_type=r.get("table_type"),
+        )
+        for r in records
+    ]
+
+
+def describe_gaps(tables: Iterable[Table]) -> str:
+    lines = []
+    for t in tables:
+        gaps = t.gaps()
+        if gaps:
+            lines.append(f"{t.short_name}: {'; '.join(gaps)}")
+    return "\n".join(lines) if lines else "no gaps"
