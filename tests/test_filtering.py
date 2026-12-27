@@ -36,3 +36,70 @@ def test_principals_for_service_account_and_groups():
     p = filtering.principals_for("agent@proj.iam.gserviceaccount.com",
                                  {"agent@proj.iam.gserviceaccount.com": ["group:analysts@example.com"]})
     assert p == {"serviceAccount:agent@proj.iam.gserviceaccount.com", "group:analysts@example.com"}
+
+
+class TestVerifiedQueries:
+    """A verified query names columns in its SQL, so it is a leak path.
+
+    readable_columns() withholds a policy-tagged column's name. A verified
+    query whose SQL selects that column hands the name straight back, with a
+    worked example of how to query it. The query has to be filtered by the
+    same rule as the columns.
+    """
+
+    ROW = {
+        "full_name": "p.sales_final.customers",
+        "columns": [
+            {"name": "customer_id", "data_type": "STRING"},
+            {"name": "country", "data_type": "STRING"},
+            {"name": "email", "data_type": "STRING", "policy_tags": ["contact_details"]},
+        ],
+        "access": [
+            {"level": "dataset", "principal": "group:analysts@example.com",
+             "role": "READER", "column_name": None, "policy_tag": None},
+            {"level": "policy_tag", "principal": "user:owner@example.com",
+             "role": "fineGrainedReader", "column_name": "email",
+             "policy_tag": "contact_details"},
+        ],
+        "golden_queries": [
+            {"question": "How many customers are in each country?",
+             "sql": "SELECT country, COUNT(*) FROM sales_final.customers GROUP BY country"},
+            {"question": "Give me the contact details for customers in a country.",
+             "sql": "SELECT customer_id, email FROM sales_final.customers WHERE country = @country"},
+        ],
+    }
+
+    ANALYST = {"group:analysts@example.com"}
+    OWNER = {"user:owner@example.com", "group:analysts@example.com"}
+
+    def test_a_query_naming_a_hidden_column_is_withheld(self):
+        shown = filtering.readable_golden_queries(self.ROW, self.ANALYST)
+        assert [q["question"] for q in shown] == ["How many customers are in each country?"]
+
+    def test_the_hidden_column_name_appears_nowhere_in_the_description(self):
+        described = filtering.describe(self.ROW, self.ANALYST)
+        import json as _json
+        assert "email" not in _json.dumps(described)
+
+    def test_a_caller_who_holds_the_tag_sees_both(self):
+        shown = filtering.readable_golden_queries(self.ROW, self.OWNER)
+        assert len(shown) == 2
+
+    def test_a_table_with_nothing_hidden_keeps_every_query(self):
+        row = dict(self.ROW, columns=[{"name": "country", "data_type": "STRING"}])
+        assert len(filtering.readable_golden_queries(row, self.ANALYST)) == 2
+
+    def test_a_substring_match_does_not_withhold_a_safe_query(self):
+        """'email' inside 'email_opt_in' must not hide a query about the latter."""
+        row = dict(
+            self.ROW,
+            columns=[
+                {"name": "country", "data_type": "STRING"},
+                {"name": "email", "data_type": "STRING", "policy_tags": ["contact_details"]},
+            ],
+            golden_queries=[
+                {"question": "How many customers opted in?",
+                 "sql": "SELECT COUNT(*) FROM sales_final.customers WHERE email_opt_in"},
+            ],
+        )
+        assert len(filtering.readable_golden_queries(row, self.ANALYST)) == 1

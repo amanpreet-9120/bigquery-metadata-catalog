@@ -49,6 +49,7 @@ much the agent is told:
 | table and column names only | 9 / 15 |
 | plus descriptions | 8 / 15 |
 | plus owner, grain, certification | 8 / 15 |
+| plus verified queries | 9 / 15 |
 
 Richer metadata makes it worse, and the reason matters more than the number. The selector that
 produces this table matches words rather than reading them. The monthly margin view's
@@ -65,9 +66,24 @@ tables by similarity or by reading them? If it is similarity, more description m
 selection worse, and nobody would notice, because nothing fails. `--selector claude` measures
 the other half.
 
+The fourth row adds verified queries: questions a team has already answered against a table,
+stored with the SQL that answered them. They recover one question and break none, which is a
+real effect and a modest one. They do not rescue the six that are pulled to the margin view,
+because a verified query adds a table's own vocabulary and does not remove another table's.
+
+That row is the easy one to fake, so two things about it. The verified queries were written
+from each table's stated purpose and its own columns, before looking at which questions the
+other levels get wrong, and were not revised afterwards to improve the number: had they
+restated the test questions, the selector would match each question to a copy of itself and the
+level would score near perfectly while measuring nothing. A test asserts they are not
+restatements. And because a verified query's SQL names columns, one that selects a
+policy-tagged column would hand an unauthorised caller the column name and a worked example of
+how to use it; such a query is dropped whole for that caller rather than redacted.
+
 The questions live in [eval/questions.yaml](eval/questions.yaml) and several are deliberately
 confusable, which is how this goes wrong in practice: not the agent failing, but the agent
-choosing confidently and being believed.
+choosing confidently and being believed. [docs/populating.md](docs/populating.md) covers what
+goes into a catalog and in what order.
 
 ## Try it in your own project
 

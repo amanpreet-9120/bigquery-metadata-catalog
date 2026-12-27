@@ -52,7 +52,17 @@
         "policy_tag": null
       }
     ],
-    "gaps": []
+    "gaps": [],
+    "golden_queries": [
+      {
+        "question": "What did we sign last quarter?",
+        "sql": "SELECT SUM(contract_value) AS signed\nFROM sales_final.bookings\nWHERE booked_at >= TIMESTAMP_TRUNC(TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 QUARTER), QUARTER)"
+      },
+      {
+        "question": "How many events do we have booked per month?",
+        "sql": "SELECT DATE_TRUNC(event_date, MONTH) AS month, COUNT(*) AS events\nFROM sales_final.bookings\nGROUP BY month\nORDER BY month"
+      }
+    ]
   },
   {
     "full_name": "your-gcp-project.sales_final.customers",
@@ -119,7 +129,17 @@
         "policy_tag": "contact_details"
       }
     ],
-    "gaps": []
+    "gaps": [],
+    "golden_queries": [
+      {
+        "question": "How many customers are in each country?",
+        "sql": "SELECT country, COUNT(*) AS customers\nFROM sales_final.customers\nGROUP BY country\nORDER BY customers DESC"
+      },
+      {
+        "question": "Give me the contact details for customers in a country.",
+        "sql": "SELECT customer_id, email, phone\nFROM sales_final.customers\nWHERE country = @country"
+      }
+    ]
   },
   {
     "full_name": "your-gcp-project.ops_final.vendor_payments",
@@ -159,6 +179,12 @@
     "gaps": [
       "1 of 5 columns have no description",
       "no owner"
+    ],
+    "golden_queries": [
+      {
+        "question": "What have we paid out to vendors in total?",
+        "sql": "SELECT SUM(amount) AS paid\nFROM ops_final.vendor_payments"
+      }
     ]
   },
   {
@@ -200,7 +226,8 @@
       "no owner",
       "no grain",
       "columns with no description"
-    ]
+    ],
+    "golden_queries": []
   },
   {
     "full_name": "your-gcp-project.ops_final.v_monthly_margin",
@@ -242,6 +269,12 @@
         "resource": "ops_final"
       }
     ],
-    "gaps": []
+    "gaps": [],
+    "golden_queries": [
+      {
+        "question": "How has our margin moved month by month?",
+        "sql": "SELECT event_month, revenue - vendor_cost AS margin\nFROM ops_final.v_monthly_margin\nORDER BY event_month"
+      }
+    ]
   }
 ]

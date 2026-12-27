@@ -12,6 +12,19 @@ Three conditions, each a superset of the one before:
                 after someone spends a week writing them.
   catalog       plus owner, grain, certification, domain, refresh cadence and
                 the business-context aspect. What Knowledge Catalog holds.
+  golden        plus verified queries: questions a team has already answered
+                against this table, with the SQL that answered them. Google
+                calls these verified queries and positions them as guardrails
+                against hallucinated joins and wrong tables.
+
+A warning about the fourth level, because it is the easy one to fake. If the
+verified queries are the test questions, the selector matches a question to a
+copy of itself and the level scores 100% while measuring nothing. The ones
+here were written from each table's stated purpose and its own columns, before
+looking at which questions the other levels get wrong, and they were not
+revised afterwards to improve the number. Vocabulary overlap with the test set
+is the mechanism by which they could help, so the overlap has to arise from
+both sets describing the same tables, not from one being copied from the other.
 
 The text produced here is the entire difference between the three runs. The
 selector, the questions and the scoring are identical, so any change in the
@@ -25,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-LEVELS = ("names", "descriptions", "catalog")
+LEVELS = ("names", "descriptions", "catalog", "golden")
 
 
 @dataclass
@@ -41,6 +54,7 @@ class Table:
     refresh_cadence: str | None = None
     certified: bool | None = None
     table_type: str | None = None
+    golden_queries: list[dict] | None = None
 
     @property
     def short_name(self) -> str:
@@ -83,6 +97,17 @@ class Table:
             lines.append(f"Refreshed {self.refresh_cadence}.")
         if self.table_type and self.table_type.upper() == "VIEW":
             lines.append("This is a view, already aggregated.")
+
+        if level == "catalog":
+            return "\n".join(lines)
+
+        # The golden level. The question text carries the vocabulary a person
+        # actually uses; the SQL carries the columns and the filters that
+        # answered it. Both are included, because an agent reading this is
+        # choosing a table and then writing a query against it.
+        for q in self.golden_queries or ():
+            lines.append(f"Answered before: {q['question']}")
+            lines.append(q["sql"])
         return "\n".join(lines)
 
     def gaps(self) -> list[str]:
@@ -115,6 +140,7 @@ def load_tables(path: str | Path) -> list[Table]:
             refresh_cadence=r.get("refresh_cadence"),
             certified=r.get("certified"),
             table_type=r.get("table_type"),
+            golden_queries=r.get("golden_queries") or [],
         )
         for r in records
     ]

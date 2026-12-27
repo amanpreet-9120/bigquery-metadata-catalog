@@ -80,6 +80,7 @@ def _table(runs: dict, questions: list[dict], selector_name: str) -> str:
         "names": "table and column names only",
         "descriptions": "plus descriptions",
         "catalog": "plus owner, grain, certification",
+        "golden": "plus verified queries",
     }
     for level in runs:
         right = sum(1 for r in runs[level] if r["correct"])
@@ -88,15 +89,26 @@ def _table(runs: dict, questions: list[dict], selector_name: str) -> str:
     # Which questions the catalog rescued, and which it broke. Both are worth
     # printing: a change that fixes four and breaks one is a different
     # proposition from one that fixes five.
-    first, last = runs["names"], runs["catalog"]
-    fixed = [a["id"] for a, b in zip(first, last) if not a["correct"] and b["correct"]]
-    broke = [a["id"] for a, b in zip(first, last) if a["correct"] and not b["correct"]]
+    def moved(from_level, to_level):
+        a_runs, b_runs = runs[from_level], runs[to_level]
+        fixed = [a["id"] for a, b in zip(a_runs, b_runs) if not a["correct"] and b["correct"]]
+        broke = [a["id"] for a, b in zip(a_runs, b_runs) if a["correct"] and not b["correct"]]
+        return fixed, broke
+
+    fixed, broke = moved("names", "catalog")
     lines += ["", f"fixed by the catalog: {', '.join(fixed) or 'none'}"]
     lines.append(f"broken by the catalog: {', '.join(broke) or 'none'}")
 
-    still = [r for r in last if not r["correct"]]
+    # The verified queries are measured against the catalog rather than against
+    # names, because that is the decision a team faces: they already have a
+    # catalog, and this asks what adding verified queries on top of it buys.
+    fixed, broke = moved("catalog", "golden")
+    lines.append(f"fixed by adding verified queries: {', '.join(fixed) or 'none'}")
+    lines.append(f"broken by adding verified queries: {', '.join(broke) or 'none'}")
+
+    still = [r for r in runs["golden"] if not r["correct"]]
     if still:
-        lines += ["", "Still wrong with the full catalog:", ""]
+        lines += ["", "Still wrong at the fullest level:", ""]
         for r in still:
             tags = f" [{', '.join(r['tags'])}]" if r["tags"] else ""
             lines.append(f"  {r['id']}  {r['question']}")

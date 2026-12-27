@@ -56,13 +56,32 @@ def test_the_set_covers_more_than_one_table(tables, questions):
 
 def test_conditions_are_strictly_nested(tables):
     # Each level must add to the one before and never remove, or a difference
-    # between runs could come from something being taken away.
+    # between runs could come from something being taken away. Written over
+    # consecutive pairs rather than unpacking the levels by name, so adding a
+    # level extends the guarantee instead of breaking the test.
     for t in tables:
-        names, descriptions, catalog = (t.text(level) for level in LEVELS)
-        assert len(descriptions) >= len(names)
-        assert len(catalog) >= len(descriptions)
-        for line in names.splitlines():
-            assert line in descriptions and line in catalog
+        for earlier, later in zip(LEVELS, LEVELS[1:]):
+            before, after = t.text(earlier), t.text(later)
+            assert len(after) >= len(before), f"{t.short_name}: {later} is shorter than {earlier}"
+            for line in before.splitlines():
+                assert line in after, f"{t.short_name}: {later} dropped {line!r}"
+
+
+def test_the_verified_queries_are_not_the_test_questions(tables, questions):
+    """The fourth level is the easy one to fake.
+
+    If a table's verified queries restate the evaluation's own questions, the
+    selector matches a question to a copy of itself, the level scores near
+    perfectly and the measurement is worthless. The verified queries are meant
+    to be what a team had already answered, written from each table's purpose.
+    """
+    asked = {q["question"].strip().lower().rstrip("?") for q in questions}
+    for t in tables:
+        for query in t.golden_queries or ():
+            phrasing = query["question"].strip().lower().rstrip("?")
+            assert phrasing not in asked, (
+                f"{t.short_name} has a verified query that is test question {phrasing!r}"
+            )
 
 
 def test_a_question_is_not_answerable_from_its_own_table_name(tables, questions):

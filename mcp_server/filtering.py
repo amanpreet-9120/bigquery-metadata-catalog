@@ -83,6 +83,30 @@ def summary(row: Mapping) -> dict:
     }
 
 
+def readable_golden_queries(row: Mapping, principals: set[str]) -> list[Mapping]:
+    """Verified queries the caller may be shown.
+
+    A verified query is a question plus the SQL that answered it, so its SQL
+    names columns. Where one of those columns sits behind a policy tag the
+    caller does not hold, showing the query hands over the very column name
+    that readable_columns() withholds, along with how to use it. The query is
+    dropped whole rather than redacted: a verified query with a column removed
+    is no longer verified, and editing someone's checked SQL to make it safe
+    is a good way to publish SQL that is neither.
+    """
+    readable = {c["name"] for c in readable_columns(row, principals)}
+    hidden = {c["name"] for c in row.get("columns") or ()} - readable
+    if not hidden:
+        return list(row.get("golden_queries") or ())
+    out = []
+    for query in row.get("golden_queries") or ():
+        text = f"{query.get('question', '')} {query.get('sql', '')}"
+        if any(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) for name in hidden):
+            continue
+        out.append(query)
+    return out
+
+
 def describe(row: Mapping, principals: set[str]) -> dict:
     cols = readable_columns(row, principals)
     hidden = len(row.get("columns") or ()) - len(cols)
@@ -99,6 +123,10 @@ def describe(row: Mapping, principals: set[str]) -> dict:
         "columns": [
             {"name": c["name"], "type": c["data_type"], "description": c.get("description")}
             for c in cols
+        ],
+        "verified_queries": [
+            {"question": q.get("question"), "sql": q.get("sql")}
+            for q in readable_golden_queries(row, principals)
         ],
         "columns_hidden_by_policy": hidden,
         "gaps": list(row.get("gaps") or ()),
