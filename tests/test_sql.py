@@ -38,3 +38,17 @@ def test_catalog_only_reads_final_datasets(cfg):
     for name in ("02_tables.sql", "03_columns.sql"):
         text = sql_render.render((sql_render.SQL_DIR / name).read_text(), cfg)
         assert "IN UNNEST(['sales_final', 'ops_final'])" in text
+
+
+JSON_FUNCTIONS = ("JSON_VALUE", "JSON_QUERY", "JSON_EXTRACT", "PARSE_JSON", "JSON_VALUE_ARRAY", "JSON_QUERY_ARRAY")
+
+
+@pytest.mark.parametrize("path", sql_render.sql_files() + [SAMPLE], ids=lambda p: p.name)
+def test_no_safe_prefix_on_a_json_function(path):
+    """BigQuery rejects SAFE. on JSON functions at execution time, but sqlglot parses
+    it happily, so test_files_render_and_parse passed while 02_tables.sql could not
+    run at all. Parsing is not validity. This guards the one case that actually bit:
+    use IF(STARTS_WITH(x, '"'), JSON_VALUE(x), x) to check the shape instead."""
+    text = path.read_text().upper()
+    for function in JSON_FUNCTIONS:
+        assert f"SAFE.{function}" not in text, f"BigQuery will reject SAFE.{function}"
