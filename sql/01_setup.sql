@@ -1,4 +1,11 @@
 -- Creates the dataset that holds the catalog. Safe to run more than once.
+-- Every table here is CREATE OR REPLACE, like 02 to 04. These two were once
+-- CREATE TABLE IF NOT EXISTS, which quietly made this file authoritative only
+-- on the very first build: afterwards the table kept whatever schema it had
+-- acquired, and a schema damaged once stayed damaged on every later run. That
+-- contradicted the point of the design, which is that the catalog is rebuilt
+-- from scratch and so cannot drift away from the warehouse. Both tables are
+-- truncated and reloaded on every build, so there is no data to preserve.
 CREATE SCHEMA IF NOT EXISTS `${project}.${catalog}`
 OPTIONS (
   location = '${region}',
@@ -6,7 +13,7 @@ OPTIONS (
 );
 
 -- Access rows collected from BigQuery IAM, dataset access lists and policy tags (see catalog/collect_access.py).
-CREATE TABLE IF NOT EXISTS `${project}.${catalog}.catalog_access` (
+CREATE OR REPLACE TABLE `${project}.${catalog}.catalog_access` (
   dataset_id STRING NOT NULL OPTIONS (description = 'Dataset the grant applies to.'),
   table_name STRING OPTIONS (description = 'Table or view the grant applies to. NULL for a dataset-level grant.'),
   column_name STRING OPTIONS (description = 'Column the grant applies to, through a policy tag. NULL otherwise.'),
@@ -19,7 +26,7 @@ CREATE TABLE IF NOT EXISTS `${project}.${catalog}.catalog_access` (
 OPTIONS (description = 'Who can read each final dataset, table and tagged column. Rebuilt by the access collector.');
 
 -- Business context read from Knowledge Catalog aspects (see catalog/collect_aspects.py).
-CREATE TABLE IF NOT EXISTS `${project}.${catalog}.catalog_business_context` (
+CREATE OR REPLACE TABLE `${project}.${catalog}.catalog_business_context` (
   dataset_id STRING NOT NULL,
   table_name STRING NOT NULL,
   owner STRING,

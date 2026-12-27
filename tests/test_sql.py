@@ -52,3 +52,16 @@ def test_no_safe_prefix_on_a_json_function(path):
     text = path.read_text().upper()
     for function in JSON_FUNCTIONS:
         assert f"SAFE.{function}" not in text, f"BigQuery will reject SAFE.{function}"
+
+
+def test_every_catalog_table_is_rebuilt_not_patched():
+    """The design claim is that the catalog is rebuilt from scratch each run and
+    therefore cannot drift from the warehouse. That only holds if every table is
+    CREATE OR REPLACE. 01_setup.sql used CREATE TABLE IF NOT EXISTS for two of
+    them, so it was authoritative on the first build only: a schema damaged once
+    stayed damaged forever, which is how a STRING `certified` survived a fix."""
+    for path in sql_render.sql_files():
+        text = path.read_text().upper()
+        assert "CREATE TABLE IF NOT EXISTS" not in text, (
+            f"{path.name} creates a table that later runs will not correct"
+        )
