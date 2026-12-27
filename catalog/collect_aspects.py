@@ -11,6 +11,7 @@ from google.api_core import exceptions
 from google.cloud import bigquery, dataplex_v1
 from google.protobuf.json_format import MessageToDict
 
+from . import bq_write
 from . import business_context as bc
 from .config import Config
 
@@ -47,9 +48,6 @@ def write(cfg: Config, rows: list[bc.BusinessContext], bq: bigquery.Client | Non
     bq = bq or bigquery.Client(project=cfg.project)
     now = datetime.now(timezone.utc).isoformat()
     payload = [{**r.as_dict(), "collected_at": now} for r in rows]
-    bq.load_table_from_json(
-        payload,
-        f"{cfg.project}.{cfg.catalog_dataset}.catalog_business_context",
-        job_config=bigquery.LoadJobConfig(write_disposition="WRITE_TRUNCATE"),
-    ).result()
-    return len(payload)
+    return bq_write.replace_rows(
+        bq, f"{cfg.project}.{cfg.catalog_dataset}.catalog_business_context", payload
+    )

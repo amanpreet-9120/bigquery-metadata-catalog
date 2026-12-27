@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from google.cloud import bigquery, datacatalog_v1
 from google.iam.v1 import iam_policy_pb2
 
+from . import bq_write
+
 from . import access
 from .config import Config
 
@@ -64,10 +66,6 @@ def write(cfg: Config, rows: list[access.AccessRow], client: bigquery.Client | N
     client = client or bigquery.Client(project=cfg.project)
     now = datetime.now(timezone.utc).isoformat()
     payload = [{**r.as_dict(), "collected_at": now} for r in rows]
-    job = client.load_table_from_json(
-        payload,
-        f"{cfg.project}.{cfg.catalog_dataset}.catalog_access",
-        job_config=bigquery.LoadJobConfig(write_disposition="WRITE_TRUNCATE"),
+    return bq_write.replace_rows(
+        client, f"{cfg.project}.{cfg.catalog_dataset}.catalog_access", payload
     )
-    job.result()
-    return len(payload)
