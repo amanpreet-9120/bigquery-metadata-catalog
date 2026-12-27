@@ -61,7 +61,11 @@ def test_every_catalog_table_is_rebuilt_not_patched():
     them, so it was authoritative on the first build only: a schema damaged once
     stayed damaged forever, which is how a STRING `certified` survived a fix."""
     for path in sql_render.sql_files():
-        text = path.read_text().upper()
-        assert "CREATE TABLE IF NOT EXISTS" not in text, (
+        # Comments are stripped first: this file explains the old behaviour in
+        # prose, and a guard that cannot tell code from a comment is a nuisance.
+        code = "\n".join(
+            line.split("--")[0] for line in path.read_text().upper().splitlines()
+        )
+        assert "CREATE TABLE IF NOT EXISTS" not in code, (
             f"{path.name} creates a table that later runs will not correct"
         )
