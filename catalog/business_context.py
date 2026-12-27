@@ -53,6 +53,28 @@ def bigquery_entry_name(project: str, location: str, dataset_id: str, table_name
     )
 
 
-def aspect_key(project: str, aspect_location: str, aspect_type: str) -> str:
-    """Key an aspect is stored under in an entry's aspects map."""
-    return f"{project}.{aspect_location}.{aspect_type}"
+def aspect_key_suffix(aspect_location: str, aspect_type: str) -> str:
+    """The part of an aspect's map key that does not depend on how the project is named."""
+    return f".{aspect_location}.{aspect_type}"
+
+
+def find_aspect(aspects, aspect_location: str, aspect_type: str):
+    """The business-context aspect in an entry's aspects map, or None.
+
+    Dataplex keys the map by project NUMBER, not project ID: the aspect
+    attached as `<project-id>.global.business-context` comes back under
+    `3333694659.global.business-context`. Building the key from cfg.project,
+    which holds the id, therefore never matched, and every table was recorded
+    as having no business context at all. Nothing errored. The owner, grain
+    and certified columns were simply empty on every run, which is the whole
+    point of the catalog.
+
+    Matching on the suffix is right rather than merely convenient: the
+    location and the aspect type identify the aspect, and whether the project
+    appears as a number or an id is Dataplex's business, not ours.
+    """
+    suffix = aspect_key_suffix(aspect_location, aspect_type)
+    for key, aspect in aspects.items():
+        if key.endswith(suffix):
+            return aspect
+    return None

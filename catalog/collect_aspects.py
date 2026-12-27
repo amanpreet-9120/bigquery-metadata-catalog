@@ -19,7 +19,6 @@ from .config import Config
 def collect(cfg: Config, bq: bigquery.Client | None = None) -> list[bc.BusinessContext]:
     bq = bq or bigquery.Client(project=cfg.project)
     catalog = dataplex_v1.CatalogServiceClient()
-    key = bc.aspect_key(cfg.project, cfg.aspect_location, cfg.business_aspect_type)
     aspect_type = (
         f"projects/{cfg.project}/locations/{cfg.aspect_location}/aspectTypes/{cfg.business_aspect_type}"
     )
@@ -35,7 +34,9 @@ def collect(cfg: Config, bq: bigquery.Client | None = None) -> list[bc.BusinessC
                     view=dataplex_v1.EntryView.CUSTOM,
                     aspect_types=[aspect_type],
                 ))
-                aspect = entry.aspects.get(key)
+                aspect = bc.find_aspect(
+                    entry.aspects, cfg.aspect_location, cfg.business_aspect_type
+                )
                 if aspect is not None:
                     data = MessageToDict(aspect._pb.data)
             except exceptions.NotFound:

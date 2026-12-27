@@ -24,3 +24,44 @@ def test_entry_name_for_bigquery_table():
     name = bc.bigquery_entry_name("p", "eu", "sales_final", "bookings")
     assert name == ("projects/p/locations/eu/entryGroups/@bigquery/entries/"
                     "bigquery.googleapis.com/projects/p/datasets/sales_final/tables/bookings")
+
+
+class TestFindAspect:
+    """Dataplex keys an entry's aspects map by project NUMBER, not project ID.
+
+    The collector built the key from cfg.project, which holds the id, so the
+    lookup never matched. Nothing raised: every table was simply recorded with
+    no owner, no grain and no certification, which is the entire content the
+    catalog exists to carry. A silent empty column is the worst failure mode
+    here, so it gets a test.
+    """
+
+    LOCATION = "global"
+    TYPE = "business-context"
+
+    def test_an_aspect_keyed_by_project_number_is_found(self):
+        aspects = {"3333694659.global.business-context": "the aspect"}
+        assert bc.find_aspect(aspects, self.LOCATION, self.TYPE) == "the aspect"
+
+    def test_an_aspect_keyed_by_project_id_is_found_too(self):
+        aspects = {"catalog-demo-19514.global.business-context": "the aspect"}
+        assert bc.find_aspect(aspects, self.LOCATION, self.TYPE) == "the aspect"
+
+    def test_another_aspect_type_is_not_mistaken_for_it(self):
+        aspects = {"3333694659.global.something-else": "wrong one"}
+        assert bc.find_aspect(aspects, self.LOCATION, self.TYPE) is None
+
+    def test_the_same_type_in_another_location_is_not_matched(self):
+        aspects = {"3333694659.us.business-context": "wrong location"}
+        assert bc.find_aspect(aspects, self.LOCATION, self.TYPE) is None
+
+    def test_it_is_picked_out_from_among_the_aspects_bigquery_adds(self):
+        aspects = {
+            "dataplex-types.global.schema": "schema aspect",
+            "dataplex-types.global.bigquery-table": "table aspect",
+            "3333694659.global.business-context": "ours",
+        }
+        assert bc.find_aspect(aspects, self.LOCATION, self.TYPE) == "ours"
+
+    def test_no_aspect_at_all_is_not_an_error(self):
+        assert bc.find_aspect({}, self.LOCATION, self.TYPE) is None
