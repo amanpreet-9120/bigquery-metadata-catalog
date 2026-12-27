@@ -131,10 +131,35 @@ Add it to Claude Desktop or Claude Code as a stdio server with the same command 
 
 ## Permissions for the build
 
-- `roles/bigquery.metadataViewer` on the final datasets (descriptions, access lists, table IAM)
+Start here, and read the paragraph after the list before you grant anything, because the first
+line is broader than it looks and this list used to be wrong.
+
+- `roles/bigquery.admin` on the project, or a role that carries `bigquery.tables.list` and
+  `bigquery.tables.get` across **every** dataset in the region
 - `roles/datacatalog.viewer` (policy tag names and readers)
 - `roles/dataplex.catalogViewer` (business-context aspects)
 - `roles/bigquery.dataEditor` on the catalog dataset and `roles/bigquery.jobUser` on the project
+
+The first line is the awkward one. `02_tables.sql` and `03_columns.sql` read the region-wide
+views, `region-<region>.INFORMATION_SCHEMA.TABLE_OPTIONS` and `COLUMN_FIELD_PATHS`, which are
+evaluated across every dataset in the project at once rather than per dataset. Running the build
+as a project **Owner** is not enough: it fails with
+
+```
+Access Denied: Table <project>:region-us.INFORMATION_SCHEMA.COLUMN_FIELD_PATHS:
+User does not have the required permissions ('bigquery.tables.list' permission(s) at the
+dataset level; and 'bigquery.tables.get' permission(s) at the table level)
+```
+
+and starts working once `roles/bigquery.admin` is granted explicitly. That is observed on a
+clean project, not inferred. An earlier version of this list named only
+`roles/bigquery.metadataViewer` on the final datasets, which does not work.
+
+Asking a client's security team for project-wide BigQuery Admin in order to build a catalog is
+a worse conversation than it needs to be. Reading each dataset's own
+`<dataset>.INFORMATION_SCHEMA` views instead, looping over the datasets already named in the
+config, would need only read on the datasets the catalog was pointed at. That change has not
+been made here.
 
 ## Running it on a schedule
 
@@ -144,6 +169,7 @@ by Cloud Scheduler.
 
 ## Limits
 
+- The build reads the region-wide `INFORMATION_SCHEMA`, so it needs BigQuery permissions across the whole project rather than only the datasets it catalogs. Per-dataset views would fix this; see the permissions section.
 - Project-level and folder-level roles are not expanded per table; use the IAM policy analyzer for those.
 - Search is plain word overlap, fine for a few hundred tables. Larger catalogs want vector search.
 - Row-level access policies and data masking rules are not collected yet.
