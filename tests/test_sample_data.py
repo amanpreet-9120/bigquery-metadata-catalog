@@ -46,3 +46,36 @@ def test_the_sample_contains_the_problems_a_catalog_exists_to_solve():
         if len(c) > 3 and c[3]
     ]
     assert len(set(tagged)) >= 3, "the permission demo should cover more than one table"
+
+
+def test_every_final_table_has_an_owner_in_the_aspects_file():
+    """The sample now documents the whole warehouse, so the catalog can be shown
+    full as well as empty. A missing owner here is a silent hole in the demo."""
+    from sample_data import warehouse as W
+
+    missing = [
+        f"{t['dataset']}.{t['name']}"
+        for t in W.TABLES
+        if t["dataset"] in W.FINAL_DATASETS and not (t.get("aspect") or {}).get("owner")
+    ]
+    assert not missing, missing
+
+
+def test_staging_is_left_undocumented_on_purpose():
+    """Staging is excluded by config, never reaches an agent, and documenting it
+    would suggest it should. A deliberate blank is not a gap."""
+    from sample_data import warehouse as W
+
+    staging = [t for t in W.TABLES if t["dataset"] not in W.FINAL_DATASETS]
+    assert staging, "the sample should still have a staging dataset"
+    assert all(not (t.get("aspect") or {}) for t in staging)
+
+
+def test_a_superseded_table_is_asked_to_be_dropped_not_documented():
+    """Asking a team to describe the columns of a table they already replaced
+    puts work in the queue that nobody should do."""
+    from eval import conditions
+
+    tables = conditions.load_tables(ROOT / "sample_data" / "catalog_export.json")
+    old = next(t for t in tables if t.table_name == "bookings_old")
+    assert old.gaps() == ["superseded by sales_final.bookings; drop it"]

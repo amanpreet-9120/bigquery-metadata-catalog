@@ -8,22 +8,31 @@ rather than as the service account.
 how big the warehouse is.** Fifteen questions with a known right answer, one selector, only the
 metadata changing. The same test, on two sizes of the same warehouse:
 
-| what the agent can see | 5 tables | 17 tables |
-|---|---|---|
-| table and column names only | 9 / 15 | 7 / 15 |
-| plus descriptions | 8 / 15 | 8 / 15 |
-| plus owner, grain, certification | 8 / 15 | **8 / 15** |
-| plus verified queries | 9 / 15 | 8 / 15 |
+| what the agent can see | 5 tables | 17, undocumented | 17, fully documented |
+|---|---|---|---|
+| table and column names only | 9 / 15 | 7 / 15 | 7 / 15 |
+| plus descriptions | 8 / 15 | 8 / 15 | 7 / 15 |
+| plus owner, grain, certification | 8 / 15 | 9 / 15 | 7 / 15 |
+| plus verified queries | 9 / 15 | 8 / 15 | 7 / 15 |
 
 Names alone fall away as the warehouse grows: 9 right on five tables, 7 on seventeen. A catalog
 is worth building at the point where names stop being enough, and that point is a property of the
 warehouse, not of the catalog.
 
-**The measurement also found something perverse.** The selector is BM25, which divides a table's
-score by the length of its entry. So documenting a table well pushes it **down** the ranking.
-Adding a true, useful date hint and join hint to `bookings`, fourteen words, cost it a question it
-had been getting right. A model reading the same entry is unaffected: length is not evidence to a
-reader. [The isolated case](#does-the-catalog-change-which-table-the-agent-picks).
+**Then the warehouse was documented properly** -- every final table given an owner, a grain, a
+preferred date column, join hints and a note on what it cannot answer -- **and every level
+collapsed to 7.** A warehouse with no business context and a warehouse documented by hand are
+worth exactly the same to this selector.
+
+The reason is BM25, which divides a table's score by the length of its entry so a long document
+cannot win on bulk. **So documenting a table well pushes it down the ranking.** Isolated on a
+single case: adding a true date hint and join hint to `bookings`, fourteen words, cost it a
+question it had been getting right; remove the two lines and it wins again.
+
+A model reading the same entry is unaffected, because length is not evidence to a reader. **The
+retrieval method matters more than the richness of the metadata**, and a team documenting a
+warehouse behind a lexical catalog is being punished for the work.
+[The detail](#does-the-catalog-change-which-table-the-agent-picks).
 
 One place that lists every final table and view, what it means, who owns it, who can read it
 and what is still missing. Everything is rebuilt from `INFORMATION_SCHEMA`, dataset access and

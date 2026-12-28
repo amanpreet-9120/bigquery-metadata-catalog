@@ -99,16 +99,16 @@
     "table_name": "customers",
     "table_type": "BASE TABLE",
     "description": "One row per customer with contact details and first booking date.",
-    "owner": "sales-analytics",
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "owner": "group:crm-team@example.com",
+    "domain": "customers",
+    "grain": "one row per customer",
+    "refresh_cadence": "daily",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
-    "preferred_date_column": null,
-    "join_hints": null,
-    "not_for": null,
+    "preferred_date_column": "first_booking_date",
+    "join_hints": "Joins to bookings on customer_id.",
+    "not_for": "Counting bookings. One row per customer, not per booking.",
     "columns": [
       {
         "name": "customer_id",
@@ -271,17 +271,17 @@
     "dataset_id": "sales_final",
     "table_name": "packages",
     "table_type": "BASE TABLE",
-    "description": null,
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "description": "Reference list of the packages we sell. One row per package.",
+    "owner": "group:sales@example.com",
+    "domain": "sales",
+    "grain": "one row per package we sell",
+    "refresh_cadence": "ad_hoc",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
     "preferred_date_column": null,
-    "join_hints": null,
-    "not_for": null,
+    "join_hints": "Joins to bookings on package = package_code.",
+    "not_for": "What was actually sold. These are list prices, not booked values.",
     "columns": [
       {
         "name": "package_code",
@@ -292,13 +292,13 @@
       {
         "name": "package_name",
         "data_type": "STRING",
-        "description": null,
+        "description": "Name shown to the customer.",
         "policy_tags": []
       },
       {
         "name": "tier",
         "data_type": "STRING",
-        "description": null,
+        "description": "premium or standard.",
         "policy_tags": []
       },
       {
@@ -325,11 +325,7 @@
       }
     ],
     "golden_queries": [],
-    "gaps": [
-      "table has no description",
-      "2 of 4 columns have no description",
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.sales_final.bookings_old",
@@ -400,16 +396,16 @@
     "table_name": "vendor_payments",
     "table_type": "BASE TABLE",
     "description": "Payments to vendors per booking.",
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "owner": "group:finance@example.com",
+    "domain": "operations",
+    "grain": "one row per payment to one vendor for one booking",
+    "refresh_cadence": "daily",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
-    "preferred_date_column": null,
-    "join_hints": null,
-    "not_for": null,
+    "preferred_date_column": "paid_on",
+    "join_hints": "Joins to bookings on booking_id, to vendors on vendor_name.",
+    "not_for": "What was owed. This records money that left the account.",
     "columns": [
       {
         "name": "payment_id",
@@ -432,7 +428,7 @@
       {
         "name": "amount",
         "data_type": "NUMERIC",
-        "description": null,
+        "description": "Amount paid to the vendor in AED.",
         "policy_tags": []
       },
       {
@@ -457,10 +453,7 @@
         "sql": "SELECT SUM(amount) AS paid\nFROM ops_final.vendor_payments"
       }
     ],
-    "gaps": [
-      "1 of 5 columns have no description",
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.ops_final.vendors",
@@ -544,16 +537,16 @@
     "table_name": "venues",
     "table_type": "BASE TABLE",
     "description": "One row per venue we have used. Reference data: has no event counts.",
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "owner": "group:ops-team@example.com",
+    "domain": "operations",
+    "grain": "one row per venue",
+    "refresh_cadence": "ad_hoc",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
     "preferred_date_column": null,
     "join_hints": null,
-    "not_for": null,
+    "not_for": "How many events happened anywhere. This is a list of places, with no bookings in it. Count events in sales_final.bookings.",
     "columns": [
       {
         "name": "venue_id",
@@ -597,9 +590,7 @@
       }
     ],
     "golden_queries": [],
-    "gaps": [
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.ops_final.staff_shifts",
@@ -675,34 +666,34 @@
     "dataset_id": "ops_final",
     "table_name": "v_monthly_margin",
     "table_type": "VIEW",
-    "description": null,
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "description": "Revenue less vendor cost by event month, cancellations excluded.",
+    "owner": "group:finance@example.com",
+    "domain": "finance",
+    "grain": "one row per event month",
+    "refresh_cadence": "daily",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
-    "preferred_date_column": null,
+    "preferred_date_column": "event_month",
     "join_hints": null,
-    "not_for": null,
+    "not_for": "Anything per booking, per customer or per vendor. Already summed by month. Cancelled bookings are excluded, so it cannot answer questions about cancellations either.",
     "columns": [
       {
         "name": "event_month",
         "data_type": "DATE",
-        "description": null,
+        "description": "Month of the event.",
         "policy_tags": []
       },
       {
         "name": "revenue",
         "data_type": "NUMERIC",
-        "description": null,
+        "description": "Signed contract value of non-cancelled bookings that month.",
         "policy_tags": []
       },
       {
         "name": "vendor_cost",
         "data_type": "NUMERIC",
-        "description": null,
+        "description": "Vendor payments against those bookings.",
         "policy_tags": []
       }
     ],
@@ -728,11 +719,7 @@
         "sql": "SELECT event_month, revenue - vendor_cost AS margin\nFROM ops_final.v_monthly_margin\nORDER BY event_month"
       }
     ],
-    "gaps": [
-      "table has no description",
-      "3 of 3 columns have no description",
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.ops_final.v_vendor_spend_by_month",
@@ -862,16 +849,16 @@
     "table_name": "ad_spend",
     "table_type": "BASE TABLE",
     "description": "One row per campaign per channel per day.",
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "owner": "group:marketing@example.com",
+    "domain": "marketing",
+    "grain": "one row per campaign per channel per day",
+    "refresh_cadence": "daily",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
-    "preferred_date_column": null,
-    "join_hints": null,
-    "not_for": null,
+    "preferred_date_column": "spend_date",
+    "join_hints": "Joins to campaigns on campaign_id.",
+    "not_for": "Revenue or what we earned. This is money spent on advertising.",
     "columns": [
       {
         "name": "spend_date",
@@ -927,9 +914,7 @@
       }
     ],
     "golden_queries": [],
-    "gaps": [
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.marketing_final.web_sessions",
@@ -937,16 +922,16 @@
     "table_name": "web_sessions",
     "table_type": "BASE TABLE",
     "description": "One row per website session.",
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "owner": "group:marketing@example.com",
+    "domain": "marketing",
+    "grain": "one row per website session",
+    "refresh_cadence": "hourly",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
-    "preferred_date_column": null,
-    "join_hints": null,
-    "not_for": null,
+    "preferred_date_column": "started_at",
+    "join_hints": "Joins to campaigns on campaign_id, where the session had one.",
+    "not_for": "Bookings or revenue. A session is a visit, not a sale.",
     "columns": [
       {
         "name": "session_id",
@@ -996,49 +981,47 @@
       }
     ],
     "golden_queries": [],
-    "gaps": [
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.marketing_final.v_campaign_performance",
     "dataset_id": "marketing_final",
     "table_name": "v_campaign_performance",
     "table_type": "VIEW",
-    "description": null,
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "description": "Campaign spend and clicks by month.",
+    "owner": "group:marketing@example.com",
+    "domain": "marketing",
+    "grain": "one row per campaign per month",
+    "refresh_cadence": "daily",
+    "certified": true,
     "llm_notes": null,
     "superseded_by": null,
-    "preferred_date_column": null,
+    "preferred_date_column": "month",
     "join_hints": null,
-    "not_for": null,
+    "not_for": "Daily detail, or anything about revenue. Already summed by month, and it carries spend, never income.",
     "columns": [
       {
         "name": "campaign_id",
         "data_type": "STRING",
-        "description": null,
+        "description": "Campaign.",
         "policy_tags": []
       },
       {
         "name": "month",
         "data_type": "DATE",
-        "description": null,
+        "description": "Month the spend was recorded in.",
         "policy_tags": []
       },
       {
         "name": "spend",
         "data_type": "NUMERIC",
-        "description": null,
+        "description": "Total spent that month.",
         "policy_tags": []
       },
       {
         "name": "clicks",
         "data_type": "INT64",
-        "description": null,
+        "description": "Total clicks that month.",
         "policy_tags": []
       }
     ],
@@ -1059,11 +1042,7 @@
       }
     ],
     "golden_queries": [],
-    "gaps": [
-      "table has no description",
-      "4 of 4 columns have no description",
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.sales_staging.raw_leads",

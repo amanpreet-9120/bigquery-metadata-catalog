@@ -75,6 +75,16 @@ TABLES: list[dict] = [
         "name": "customers",
         "description": "One row per customer with contact details and first booking date.",
         "labels": {"owner": "sales-analytics", "layer": "final"},
+        "aspect": {
+            "owner": "group:crm-team@example.com",
+            "domain": "customers",
+            "grain": "one row per customer",
+            "refresh_cadence": "daily",
+            "certified": True,
+            "preferred_date_column": "first_booking_date",
+            "join_hints": "Joins to bookings on customer_id.",
+            "not_for": "Counting bookings. One row per customer, not per booking.",
+        },
         "columns": [
             ("customer_id", "STRING", "Unique customer id."),
             ("full_name", "STRING", "Customer name as on the contract."),
@@ -130,14 +140,23 @@ TABLES: list[dict] = [
     {
         "dataset": "sales_final",
         "name": "packages",
-        "description": None,  # gap: no table description
+        "description": "Reference list of the packages we sell. One row per package.",
         "labels": {"layer": "final"},
         "columns": [
             ("package_code", "STRING", "Short code used in bookings.package."),
-            ("package_name", "STRING", None),  # gap
-            ("tier", "STRING", None),  # gap
+            ("package_name", "STRING", "Name shown to the customer."),
+            ("tier", "STRING", "premium or standard."),
             ("base_price", "NUMERIC", "List price in AED before any discount."),
         ],
+        "aspect": {
+            "owner": "group:sales@example.com",
+            "domain": "sales",
+            "grain": "one row per package we sell",
+            "refresh_cadence": "ad_hoc",
+            "certified": True,
+            "join_hints": "Joins to bookings on package = package_code.",
+            "not_for": "What was actually sold. These are list prices, not booked values.",
+        },
         "rows": [
             ("'FULL'", "'Full planning'", "'premium'", "150000"),
             ("'DAYOF'", "'Day-of coordination'", "'standard'", "45000"),
@@ -177,11 +196,21 @@ TABLES: list[dict] = [
         "name": "vendor_payments",
         "description": "Payments to vendors per booking.",
         "labels": {"layer": "final"},
+        "aspect": {
+            "owner": "group:finance@example.com",
+            "domain": "operations",
+            "grain": "one row per payment to one vendor for one booking",
+            "refresh_cadence": "daily",
+            "certified": True,
+            "preferred_date_column": "paid_on",
+            "join_hints": "Joins to bookings on booking_id, to vendors on vendor_name.",
+            "not_for": "What was owed. This records money that left the account.",
+        },
         "columns": [
             ("payment_id", "STRING", "Unique payment id."),
             ("booking_id", "STRING", "Booking the payment is for."),
             ("vendor_name", "STRING", "Vendor paid, for example a florist or caterer."),
-            ("amount", "NUMERIC", None),  # gap, on purpose
+            ("amount", "NUMERIC", "Amount paid to the vendor in AED."),
             ("paid_on", "DATE", "Date the payment left the account."),
         ],
         "golden_queries": [
@@ -227,6 +256,15 @@ TABLES: list[dict] = [
         "name": "venues",
         "description": "One row per venue we have used. Reference data: has no event counts.",
         "labels": {"layer": "final"},
+        "aspect": {
+            "owner": "group:ops-team@example.com",
+            "domain": "operations",
+            "grain": "one row per venue",
+            "refresh_cadence": "ad_hoc",
+            "certified": True,
+            "not_for": "How many events happened anywhere. This is a list of places, "
+                       "with no bookings in it. Count events in sales_final.bookings.",
+        },
         "columns": [
             ("venue_id", "STRING", "Unique venue id."),
             ("venue_name", "STRING", "Venue name."),
@@ -269,12 +307,23 @@ TABLES: list[dict] = [
         "dataset": "ops_final",
         "name": "v_monthly_margin",
         "view": "SELECT DATE_TRUNC(b.event_date, MONTH) AS event_month, SUM(b.contract_value) AS revenue, SUM(IFNULL(p.amount, 0)) AS vendor_cost FROM `${project}.sales_final.bookings` b LEFT JOIN `${project}.ops_final.vendor_payments` p USING (booking_id) WHERE b.status != 'cancelled' GROUP BY event_month",
-        "description": None,  # gap: nobody described it
+        "description": "Revenue less vendor cost by event month, cancellations excluded.",
         "columns": [
-            ("event_month", "DATE", None),
-            ("revenue", "NUMERIC", None),
-            ("vendor_cost", "NUMERIC", None),
+            ("event_month", "DATE", "Month of the event."),
+            ("revenue", "NUMERIC", "Signed contract value of non-cancelled bookings that month."),
+            ("vendor_cost", "NUMERIC", "Vendor payments against those bookings."),
         ],
+        "aspect": {
+            "owner": "group:finance@example.com",
+            "domain": "finance",
+            "grain": "one row per event month",
+            "refresh_cadence": "daily",
+            "certified": True,
+            "preferred_date_column": "event_month",
+            "not_for": "Anything per booking, per customer or per vendor. Already summed "
+                       "by month. Cancelled bookings are excluded, so it cannot answer "
+                       "questions about cancellations either.",
+        },
         "golden_queries": [
             {
                 "question": "How has our margin moved month by month?",
@@ -333,6 +382,16 @@ TABLES: list[dict] = [
         "name": "ad_spend",
         "description": "One row per campaign per channel per day.",
         "labels": {"layer": "final"},
+        "aspect": {
+            "owner": "group:marketing@example.com",
+            "domain": "marketing",
+            "grain": "one row per campaign per channel per day",
+            "refresh_cadence": "daily",
+            "certified": True,
+            "preferred_date_column": "spend_date",
+            "join_hints": "Joins to campaigns on campaign_id.",
+            "not_for": "Revenue or what we earned. This is money spent on advertising.",
+        },
         "columns": [
             ("spend_date", "DATE", "Day the spend was recorded."),
             ("campaign_id", "STRING", "Campaign. Joins to campaigns.campaign_id."),
@@ -352,6 +411,16 @@ TABLES: list[dict] = [
         "name": "web_sessions",
         "description": "One row per website session.",
         "labels": {"layer": "final"},
+        "aspect": {
+            "owner": "group:marketing@example.com",
+            "domain": "marketing",
+            "grain": "one row per website session",
+            "refresh_cadence": "hourly",
+            "certified": True,
+            "preferred_date_column": "started_at",
+            "join_hints": "Joins to campaigns on campaign_id, where the session had one.",
+            "not_for": "Bookings or revenue. A session is a visit, not a sale.",
+        },
         "columns": [
             ("session_id", "STRING", "Unique session id."),
             ("started_at", "TIMESTAMP", "When the session began."),
@@ -368,13 +437,23 @@ TABLES: list[dict] = [
         "dataset": "marketing_final",
         "name": "v_campaign_performance",
         "view": "SELECT c.campaign_id, DATE_TRUNC(s.spend_date, MONTH) AS month, SUM(s.spend) AS spend, SUM(s.clicks) AS clicks FROM `${project}.marketing_final.campaigns` c JOIN `${project}.marketing_final.ad_spend` s USING (campaign_id) GROUP BY c.campaign_id, month",
-        "description": None,  # gap
+        "description": "Campaign spend and clicks by month.",
         "columns": [
-            ("campaign_id", "STRING", None),
-            ("month", "DATE", None),
-            ("spend", "NUMERIC", None),
-            ("clicks", "INT64", None),
+            ("campaign_id", "STRING", "Campaign."),
+            ("month", "DATE", "Month the spend was recorded in."),
+            ("spend", "NUMERIC", "Total spent that month."),
+            ("clicks", "INT64", "Total clicks that month."),
         ],
+        "aspect": {
+            "owner": "group:marketing@example.com",
+            "domain": "marketing",
+            "grain": "one row per campaign per month",
+            "refresh_cadence": "daily",
+            "certified": True,
+            "preferred_date_column": "month",
+            "not_for": "Daily detail, or anything about revenue. Already summed by month, "
+                       "and it carries spend, never income.",
+        },
     },
     # -------------------------------------------------------------- staging
     {

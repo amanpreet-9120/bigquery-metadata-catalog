@@ -50,14 +50,21 @@ SELECT
   c.columns,
   ARRAY_CONCAT(IFNULL(da.grants, ARRAY<STRUCT<level STRING, principal STRING, role STRING, column_name STRING, policy_tag STRING>>[]), IFNULL(ta.grants, ARRAY<STRUCT<level STRING, principal STRING, role STRING, column_name STRING, policy_tag STRING>>[])) AS access,
   ARRAY(
-    SELECT gap FROM UNNEST([
+    -- A superseded table reports one gap and no others. Asking a team to
+    -- describe the columns of a table they have already replaced puts work in
+    -- the queue that nobody should do, and a queue with work in it that should
+    -- not be done is a queue people stop trusting. The correct action here is
+    -- to drop the table, which is one item, not four.
+    SELECT gap FROM UNNEST(IF(b.superseded_by IS NOT NULL,
+      [FORMAT('superseded by %s; drop it', b.superseded_by)],
+      [
       IF(t.description IS NULL, 'table has no description', NULL),
       IF(c.columns_missing_description > 0,
          FORMAT('%d of %d columns have no description', c.columns_missing_description, c.column_count), NULL),
       IF(COALESCE(b.owner, t.owner_label) IS NULL, 'no owner', NULL),
       IF(b.grain IS NULL, 'no grain', NULL),
       IF(da.grants IS NULL AND ta.grants IS NULL, 'no explicit access grants found', NULL)
-    ]) AS gap
+    ])) AS gap
     WHERE gap IS NOT NULL
   ) AS gaps,
   t.indexed_at

@@ -69,3 +69,26 @@ def test_every_catalog_table_is_rebuilt_not_patched():
         assert "CREATE TABLE IF NOT EXISTS" not in code, (
             f"{path.name} creates a table that later runs will not correct"
         )
+
+
+def test_a_semicolon_inside_a_string_does_not_split_a_statement():
+    """The splitter used to split on every ';' and carry a comment promising the
+    files kept semicolons out of strings. A gap message reading 'superseded by
+    %s; drop it' cut a CREATE TABLE in half and failed with a tokenizer error
+    pointing at an innocent line. A convention a later edit can break in silence
+    is not a safeguard."""
+    from catalog import sql_render
+
+    out = sql_render.statements(
+        "SELECT FORMAT('a; b') AS x FROM t; SELECT \"c; d\" AS y FROM u"
+    )
+    assert len(out) == 2, out
+    assert "'a; b'" in out[0] and '"c; d"' in out[1]
+
+
+def test_an_escaped_quote_inside_a_string_does_not_end_it():
+    from catalog import sql_render
+
+    out = sql_render.statements("SELECT 'O''Brien; esq' AS x; SELECT 1")
+    assert len(out) == 2, out
+    assert "O''Brien; esq" in out[0]

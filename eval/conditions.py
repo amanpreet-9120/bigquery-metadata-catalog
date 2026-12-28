@@ -128,6 +128,12 @@ class Table:
         return "\n".join(lines)
 
     def gaps(self) -> list[str]:
+        # Mirrors the rule in sql/04_catalog.sql: a superseded table reports
+        # one gap, not four. Describing the columns of a table you have already
+        # replaced is work that should not be done, and a queue carrying work
+        # that should not be done is one people stop working.
+        if self.superseded_by:
+            return [f"superseded by {self.superseded_by}; drop it"]
         out = []
         if not self.description:
             out.append("no table description")

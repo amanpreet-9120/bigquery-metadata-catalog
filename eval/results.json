@@ -184,7 +184,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.customers",
-        "margin": 0.9784,
+        "margin": 0.9825,
         "tags": []
       },
       {
@@ -193,8 +193,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "sales_final.quotes",
-        "margin": 3.7121,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 0.2686,
         "tags": [
           "confusable"
         ]
@@ -206,7 +206,7 @@
         "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
         "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.7307,
+        "margin": 0.617,
         "tags": [
           "gap"
         ]
@@ -218,7 +218,7 @@
         "chose": "sales_final.bookings_old",
         "correct": false,
         "runner_up": "marketing_final.ad_spend",
-        "margin": 2.4634,
+        "margin": 2.5808,
         "tags": [
           "confusable"
         ]
@@ -230,7 +230,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.quotes",
-        "margin": 0.3454,
+        "margin": 0.2821,
         "tags": []
       },
       {
@@ -240,7 +240,7 @@
         "chose": "ops_final.venues",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.089,
+        "margin": 0.0586,
         "tags": [
           "confusable"
         ]
@@ -252,7 +252,7 @@
         "chose": "sales_staging.raw_leads",
         "correct": true,
         "runner_up": "marketing_final.web_sessions",
-        "margin": 2.7679,
+        "margin": 2.6946,
         "tags": [
           "uncertified"
         ]
@@ -261,10 +261,10 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "marketing_final.ad_spend",
+        "chose": "sales_final.packages",
         "correct": false,
-        "runner_up": "marketing_final.campaigns",
-        "margin": 0.0,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 2.4277,
         "tags": []
       },
       {
@@ -274,7 +274,7 @@
         "chose": "sales_final.quotes",
         "correct": false,
         "runner_up": "marketing_final.ad_spend",
-        "margin": 2.0292,
+        "margin": 2.1475,
         "tags": [
           "gap"
         ]
@@ -285,8 +285,8 @@
         "expected": "sales_final.bookings",
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
-        "runner_up": "ops_final.v_vendor_spend_by_month",
-        "margin": 0.5797,
+        "runner_up": "marketing_final.v_campaign_performance",
+        "margin": 1.5697,
         "tags": [
           "confusable"
         ]
@@ -310,7 +310,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.3713,
+        "margin": 0.296,
         "tags": [
           "confusable"
         ]
@@ -321,8 +321,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 2.4491,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.2024,
         "tags": [
           "grain",
           "confusable"
@@ -335,7 +335,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 2.4413,
+        "margin": 2.4281,
         "tags": [
           "permission"
         ]
@@ -344,10 +344,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "sales_final.bookings",
-        "correct": true,
-        "runner_up": "sales_final.bookings_old",
-        "margin": 1.3211,
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.3851,
         "tags": []
       }
     ],
@@ -359,7 +359,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.customers",
-        "margin": 0.8889,
+        "margin": 1.1071,
         "tags": []
       },
       {
@@ -368,8 +368,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "sales_final.quotes",
-        "margin": 3.7092,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.2413,
         "tags": [
           "confusable"
         ]
@@ -381,7 +381,7 @@
         "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
         "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.8854,
+        "margin": 0.4556,
         "tags": [
           "gap"
         ]
@@ -405,7 +405,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.2627,
+        "margin": 0.2526,
         "tags": []
       },
       {
@@ -415,7 +415,7 @@
         "chose": "ops_final.venues",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.0814,
+        "margin": 0.1643,
         "tags": [
           "confusable"
         ]
@@ -427,7 +427,7 @@
         "chose": "sales_staging.raw_leads",
         "correct": true,
         "runner_up": "marketing_final.web_sessions",
-        "margin": 2.5175,
+        "margin": 2.9051,
         "tags": [
           "uncertified"
         ]
@@ -436,10 +436,10 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "marketing_final.ad_spend",
+        "chose": "sales_final.packages",
         "correct": false,
-        "runner_up": "marketing_final.campaigns",
-        "margin": 0.0,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 3.4428,
         "tags": []
       },
       {
@@ -449,7 +449,7 @@
         "chose": "sales_final.quotes",
         "correct": false,
         "runner_up": "marketing_final.ad_spend",
-        "margin": 2.1174,
+        "margin": 0.5949,
         "tags": [
           "gap"
         ]
@@ -460,8 +460,8 @@
         "expected": "sales_final.bookings",
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
-        "runner_up": "ops_final.v_vendor_spend_by_month",
-        "margin": 0.2774,
+        "runner_up": "marketing_final.v_campaign_performance",
+        "margin": 1.8042,
         "tags": [
           "confusable"
         ]
@@ -485,7 +485,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.1073,
+        "margin": 0.2463,
         "tags": [
           "confusable"
         ]
@@ -496,8 +496,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 2.4449,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.6362,
         "tags": [
           "grain",
           "confusable"
@@ -510,7 +510,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 2.6269,
+        "margin": 2.1041,
         "tags": [
           "permission"
         ]
@@ -519,10 +519,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "sales_final.bookings",
-        "correct": true,
-        "runner_up": "sales_final.bookings_old",
-        "margin": 1.4967,
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.9543,
         "tags": []
       }
     ],
@@ -534,7 +534,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.customers",
-        "margin": 1.0354,
+        "margin": 1.085,
         "tags": []
       },
       {
@@ -543,8 +543,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "sales_final.quotes",
-        "margin": 7.3648,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 5.4433,
         "tags": [
           "confusable"
         ]
@@ -556,7 +556,7 @@
         "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
         "runner_up": "ops_final.v_monthly_margin",
-        "margin": 0.6713,
+        "margin": 0.3012,
         "tags": [
           "gap"
         ]
@@ -568,7 +568,7 @@
         "chose": "ops_final.vendors",
         "correct": false,
         "runner_up": "sales_final.bookings_old",
-        "margin": 0.0982,
+        "margin": 0.0968,
         "tags": [
           "confusable"
         ]
@@ -580,7 +580,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.quotes",
-        "margin": 0.6343,
+        "margin": 0.4327,
         "tags": []
       },
       {
@@ -590,7 +590,7 @@
         "chose": "ops_final.venues",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.3401,
+        "margin": 0.4293,
         "tags": [
           "confusable"
         ]
@@ -602,7 +602,7 @@
         "chose": "sales_staging.raw_leads",
         "correct": true,
         "runner_up": "marketing_final.web_sessions",
-        "margin": 2.4378,
+        "margin": 2.8327,
         "tags": [
           "uncertified"
         ]
@@ -611,10 +611,10 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "marketing_final.ad_spend",
+        "chose": "sales_final.packages",
         "correct": false,
-        "runner_up": "marketing_final.campaigns",
-        "margin": 0.0,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 3.5517,
         "tags": []
       },
       {
@@ -624,7 +624,7 @@
         "chose": "sales_final.quotes",
         "correct": false,
         "runner_up": "marketing_final.ad_spend",
-        "margin": 2.2591,
+        "margin": 0.6157,
         "tags": [
           "gap"
         ]
@@ -636,7 +636,7 @@
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.6631,
+        "margin": 0.7536,
         "tags": [
           "confusable"
         ]
@@ -660,7 +660,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.4928,
+        "margin": 0.4556,
         "tags": [
           "confusable"
         ]
@@ -671,8 +671,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "sales_final.quotes",
-        "margin": 2.6859,
+        "runner_up": "sales_final.packages",
+        "margin": 1.6308,
         "tags": [
           "grain",
           "confusable"
@@ -685,7 +685,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 3.0513,
+        "margin": 2.4413,
         "tags": [
           "permission"
         ]
@@ -694,10 +694,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "sales_final.bookings",
-        "correct": true,
-        "runner_up": "sales_final.bookings_old",
-        "margin": 1.2525,
+        "chose": "ops_final.v_monthly_margin",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 1.0225,
         "tags": []
       }
     ]

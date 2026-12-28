@@ -67,11 +67,12 @@ INSERT INTO `${project}.sales_final.quotes` (quote_id, customer_id, package, quo
 
 CREATE OR REPLACE TABLE `${project}.sales_final.packages` (
   package_code STRING OPTIONS (description = 'Short code used in bookings.package.'),
-  package_name STRING,
-  tier STRING,
+  package_name STRING OPTIONS (description = 'Name shown to the customer.'),
+  tier STRING OPTIONS (description = 'premium or standard.'),
   base_price NUMERIC OPTIONS (description = 'List price in AED before any discount.')
 )
 OPTIONS (
+  description = 'Reference list of the packages we sell. One row per package.',
   labels = [('layer', 'final')]
 );
 
@@ -99,7 +100,7 @@ CREATE OR REPLACE TABLE `${project}.ops_final.vendor_payments` (
   payment_id STRING OPTIONS (description = 'Unique payment id.'),
   booking_id STRING OPTIONS (description = 'Booking the payment is for.'),
   vendor_name STRING OPTIONS (description = 'Vendor paid, for example a florist or caterer.'),
-  amount NUMERIC,
+  amount NUMERIC OPTIONS (description = 'Amount paid to the vendor in AED.'),
   paid_on DATE OPTIONS (description = 'Date the payment left the account.')
 )
 OPTIONS (
@@ -163,6 +164,9 @@ INSERT INTO `${project}.ops_final.staff_shifts` (shift_id, booking_id, staff_id,
   ('S-03', 'BK-1002', 'ST-7', 6, 85);
 
 CREATE OR REPLACE VIEW `${project}.ops_final.v_monthly_margin`
+OPTIONS (
+  description = 'Revenue less vendor cost by event month, cancellations excluded.'
+)
 AS SELECT DATE_TRUNC(b.event_date, MONTH) AS event_month, SUM(b.contract_value) AS revenue, SUM(IFNULL(p.amount, 0)) AS vendor_cost FROM `${project}.sales_final.bookings` b LEFT JOIN `${project}.ops_final.vendor_payments` p USING (booking_id) WHERE b.status != 'cancelled' GROUP BY event_month;
 
 CREATE OR REPLACE VIEW `${project}.ops_final.v_vendor_spend_by_month`
@@ -222,6 +226,9 @@ INSERT INTO `${project}.marketing_final.web_sessions` (session_id, started_at, s
   ('SE-2', TIMESTAMP '2026-11-01 19:04:00', 'direct', NULL, '/');
 
 CREATE OR REPLACE VIEW `${project}.marketing_final.v_campaign_performance`
+OPTIONS (
+  description = 'Campaign spend and clicks by month.'
+)
 AS SELECT c.campaign_id, DATE_TRUNC(s.spend_date, MONTH) AS month, SUM(s.spend) AS spend, SUM(s.clicks) AS clicks FROM `${project}.marketing_final.campaigns` c JOIN `${project}.marketing_final.ad_spend` s USING (campaign_id) GROUP BY c.campaign_id, month;
 
 CREATE OR REPLACE TABLE `${project}.sales_staging.raw_leads` (
