@@ -26,6 +26,16 @@ CREATE OR REPLACE TABLE `${project}.${catalog}.catalog_access` (
 OPTIONS (description = 'Who can read each final dataset, table and tagged column. Rebuilt by the access collector.');
 
 -- Business context read from Knowledge Catalog aspects (see catalog/collect_aspects.py).
+CREATE OR REPLACE TABLE `${project}.${catalog}.catalog_usage` (
+  dataset_id STRING OPTIONS (description = 'Dataset the table is in.'),
+  table_name STRING OPTIONS (description = 'Table name.'),
+  queries INT64 OPTIONS (description = 'Successful queries touching this table in the window.'),
+  distinct_callers INT64 OPTIONS (description = 'How many different people queried it in the window.'),
+  last_queried_at TIMESTAMP OPTIONS (description = 'Most recent successful query touching it.'),
+  collected_at STRING OPTIONS (description = 'When this row was collected.')
+)
+OPTIONS (description = 'Query history per final table, from INFORMATION_SCHEMA.JOBS. Generated, do not edit.');
+
 CREATE OR REPLACE TABLE `${project}.${catalog}.catalog_business_context` (
   dataset_id STRING NOT NULL,
   table_name STRING NOT NULL,

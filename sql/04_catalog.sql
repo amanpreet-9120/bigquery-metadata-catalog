@@ -43,6 +43,9 @@ SELECT
   b.preferred_date_column,
   b.join_hints,
   b.not_for,
+  COALESCE(u.queries, 0) AS queries_30d,
+  COALESCE(u.distinct_callers, 0) AS distinct_callers_30d,
+  u.last_queried_at,
   t.view_definition,
   c.columns,
   ARRAY_CONCAT(IFNULL(da.grants, ARRAY<STRUCT<level STRING, principal STRING, role STRING, column_name STRING, policy_tag STRING>>[]), IFNULL(ta.grants, ARRAY<STRUCT<level STRING, principal STRING, role STRING, column_name STRING, policy_tag STRING>>[])) AS access,
@@ -62,11 +65,16 @@ FROM `${project}.${catalog}.catalog_tables` AS t
 LEFT JOIN cols AS c USING (dataset_id, table_name)
 LEFT JOIN dataset_access AS da USING (dataset_id)
 LEFT JOIN table_access AS ta USING (dataset_id, table_name)
-LEFT JOIN `${project}.${catalog}.catalog_business_context` AS b USING (dataset_id, table_name);
+LEFT JOIN `${project}.${catalog}.catalog_business_context` AS b USING (dataset_id, table_name)
+LEFT JOIN `${project}.${catalog}.catalog_usage` AS u USING (dataset_id, table_name);
 
 -- What still needs attention, for a weekly owner report or a dashboard tile.
 CREATE OR REPLACE VIEW `${project}.${catalog}.catalog_gaps`
 OPTIONS (description = 'Final tables and views with missing descriptions, owners or access grants.')
 AS
-SELECT full_name, owner, gap
-FROM `${project}.${catalog}.catalog`, UNNEST(gaps) AS gap;
+SELECT full_name, owner, gap, queries_30d, distinct_callers_30d, last_queried_at
+FROM `${project}.${catalog}.catalog`, UNNEST(gaps) AS gap
+-- Busiest first. An alphabetical gaps list is the same as a random one, and a
+-- random one is why documentation backlogs never get worked: the first item is
+-- as likely to be a dead table as the one forty people query every morning.
+ORDER BY queries_30d DESC, full_name;

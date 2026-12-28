@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--print-sql", action="store_true", help="print the rendered SQL and stop")
     parser.add_argument("--skip-access", action="store_true")
     parser.add_argument("--skip-aspects", action="store_true")
+    parser.add_argument("--skip-usage", action="store_true",
+                    help="Skip the query-history read. Needs project-wide job metadata.")
     args = parser.parse_args(argv)
     cfg = load(args.config)
 
@@ -47,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_aspects:
         from . import collect_aspects
         print(f"business context rows: {collect_aspects.write(cfg, collect_aspects.collect(cfg, bq), bq)}")
+    if not args.skip_usage:
+        from . import usage
+        rows = usage.collect(cfg, bq)
+        print(f"usage rows: {usage.write(cfg, rows, bq)} "
+              f"(tables queried in the last {usage.WINDOW_DAYS} days)")
     for path in files[1:]:
         run(path)
     gaps = list(bq.query(

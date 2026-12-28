@@ -189,8 +189,18 @@ def gaps(
             continue
         if owner is not None and owner.lower() not in (row.get("owner") or "").lower():
             continue
-        out.append({"table": row["full_name"], "owner": row.get("owner"), "gaps": found})
-    out.sort(key=lambda g: (-len(g["gaps"]), g["table"]))
+        out.append({
+            "table": row["full_name"],
+            "owner": row.get("owner"),
+            "gaps": found,
+            "queries_30d": int(row.get("queries_30d") or 0),
+            "distinct_callers_30d": int(row.get("distinct_callers_30d") or 0),
+        })
+    # Busiest first, not worst first. A table with four gaps that nobody queries
+    # is not the place to start; one with a single gap that thirty people hit
+    # every morning is. Sorting by how broken a table looks optimises the list
+    # for appearing thorough rather than for being worked through.
+    out.sort(key=lambda g: (-g["queries_30d"], -len(g["gaps"]), g["table"]))
     return out[:limit]
 
 
