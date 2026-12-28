@@ -116,7 +116,7 @@ def _table(runs: dict, questions: list[dict], selector_name: str) -> str:
 
     lines += [
         "",
-        "The selector, the questions and the scoring are identical across the three",
+        f"The selector, the questions and the scoring are identical across all {len(LEVELS)}",
         "rows. The only thing that changes is how much the agent is told about each",
         "table, so the difference is the metadata and nothing else.",
     ]
@@ -126,7 +126,9 @@ def _table(runs: dict, questions: list[dict], selector_name: str) -> str:
             "Reading this with the offline selector",
             "",
             "  The selector above matches words. It does not reason, and the result",
-            "  shows what that costs: richer metadata makes it WORSE, not better.",
+            "  shows what that costs. Descriptions and business context make it WORSE,",
+            "  not better. Verified queries recover the loss and no more: the fullest",
+            "  level only gets back to what table names alone already scored.",
             "",
             "  The reason is worth more than the number. A description mentions",
             "  concepts the table does not answer for. The monthly margin view says",
