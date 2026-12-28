@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from mcp_server import filtering
 from tests.conftest import ROOT
 
 
@@ -109,3 +110,30 @@ def test_list_gaps_only_covers_tables_the_caller_can_read(server):
     assert listed, "this caller can read several tables that do have gaps"
     assert "vendor_payments" not in listed
     assert "staff_shifts" not in listed
+
+
+def test_a_short_table_name_resolves(rows):
+    """An agent reads 'sales_final.bookings' from a search result and passes it
+    straight back. Rejecting that for not being project-qualified makes the
+    catalog look broken when the agent did nothing wrong."""
+    analysts = {"group:analysts@example.com"}
+    row, error = filtering.resolve(rows, "sales_final.bookings", analysts)
+    assert error is None and row["full_name"].endswith(".sales_final.bookings")
+
+    row, error = filtering.resolve(rows, "bookings", analysts)
+    assert error is None and row["full_name"].endswith(".sales_final.bookings"), (
+        "a bare name must not be swallowed by bookings_old"
+    )
+
+
+def test_resolving_a_name_cannot_reveal_a_table_the_caller_cannot_read(rows):
+    """The error for a table the caller cannot read and for one that does not
+    exist must read the same, or resolve becomes a way to test for a table."""
+    analysts = {"group:analysts@example.com"}
+    hidden, hidden_error = filtering.resolve(rows, "vendor_payments", analysts)
+    absent, absent_error = filtering.resolve(rows, "no_such_table_at_all", analysts)
+    assert hidden is None, "vendor_payments is finance-only in the sample"
+    assert absent is None
+    assert hidden_error.replace("vendor_payments", "X") == absent_error.replace(
+        "no_such_table_at_all", "X"
+    )

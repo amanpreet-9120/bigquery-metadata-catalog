@@ -118,6 +118,30 @@ def readable_golden_queries(row: Mapping, principals: set[str]) -> list[Mapping]
     return out
 
 
+def resolve(rows, table: str, principals: set[str]) -> tuple[dict | None, str | None]:
+    """Find the one readable row `table` names, however fully the caller spelled it.
+
+    An agent reads `sales_final.bookings` out of a search result, or a person
+    types `bookings`, and neither is the project-qualified name the catalog
+    stores. Requiring the full name turns a correct question into an error the
+    agent then has to recover from, so accept any unambiguous suffix and say so
+    plainly when a short name matches more than one table.
+    """
+    readable = list(visible_rows(rows, principals))
+    for row in readable:
+        if row["full_name"] == table:
+            return row, None
+
+    suffix = "." + table.strip(".")
+    matched = [row for row in readable if row["full_name"].endswith(suffix)]
+    if len(matched) == 1:
+        return matched[0], None
+    if matched:
+        names = ", ".join(sorted(row["full_name"] for row in matched))
+        return None, f"{table!r} matches more than one table: {names}. Use the full name."
+    return None, f"No table {table!r} that you can read. Use search_catalog to find one."
+
+
 def describe(row: Mapping, principals: set[str]) -> dict:
     cols = readable_columns(row, principals)
     hidden = len(row.get("columns") or ()) - len(cols)

@@ -67,13 +67,11 @@ def search_catalog(query: str, limit: int = 10) -> list[dict]:
 
 
 @server.tool(description="Describe one table: purpose, owner, grain, refresh, columns you may use and "
-                         "notes for agents. Pass the full name project.dataset.table.")
+                         "notes for agents. Takes the full name or just dataset.table.")
 def describe_table(table: str) -> dict:
     principals = _principals()
-    for row in filtering.visible_rows(_load_rows(), principals):
-        if row["full_name"] == table:
-            return filtering.describe(row, principals)
-    return {"error": f"No table {table!r} that you can read. Use search_catalog to find one."}
+    row, error = filtering.resolve(_load_rows(), table, principals)
+    return filtering.describe(row, principals) if row else {"error": error}
 
 
 @server.tool(description="List tables that are missing documentation, an owner, or column "
@@ -92,13 +90,12 @@ def find_column(query: str, limit: int = 10) -> list[dict]:
 
 @server.tool(description="Explain why you can read a table and what is withheld on it: which "
                          "grant gives you access, which policy tags you hold, and how many "
-                         "columns are hidden behind tags you do not.")
+                         "columns are hidden behind tags you do not. Takes the full name "
+                         "or just dataset.table.")
 def explain_access(table: str) -> dict:
     principals = _principals()
-    for row in filtering.visible_rows(_load_rows(), principals):
-        if row["full_name"] == table:
-            return filtering.explain(row, principals)
-    return {"error": f"No table {table!r} that you can read. Use search_catalog to find one."}
+    row, error = filtering.resolve(_load_rows(), table, principals)
+    return filtering.explain(row, principals) if row else {"error": error}
 
 
 if __name__ == "__main__":

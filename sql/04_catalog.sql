@@ -48,6 +48,7 @@ SELECT
       IF(c.columns_missing_description > 0,
          FORMAT('%d of %d columns have no description', c.columns_missing_description, c.column_count), NULL),
       IF(COALESCE(b.owner, t.owner_label) IS NULL, 'no owner', NULL),
+      IF(b.grain IS NULL, 'no grain', NULL),
       IF(da.grants IS NULL AND ta.grants IS NULL, 'no explicit access grants found', NULL)
     ]) AS gap
     WHERE gap IS NOT NULL
