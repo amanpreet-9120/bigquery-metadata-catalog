@@ -42,18 +42,29 @@ def visible_rows(rows: Iterable[Mapping], principals: set[str]) -> list[Mapping]
 
 
 def _terms(text: str) -> list[str]:
-    return [t for t in re.split(r"\W+", text.lower()) if t]
+    # Underscore is a word character to \W, so splitting on \W alone leaves
+    # booking_id as one token and "booking" never matches it. Every column
+    # name in a warehouse is snake_case, so the underscore has to split too.
+    return [t for t in re.split(r"[\W_]+", text.lower()) if t]
 
 
-def score(row: Mapping, terms: Sequence[str]) -> int:
+def score(row: Mapping, terms: Sequence[str], columns: Sequence[Mapping] | None = None) -> int:
     """Plain word overlap: table name counts most, then description, then column names and descriptions.
-    Good enough for a few hundred tables; swap in vector search when the catalog gets larger."""
+    Good enough for a few hundred tables; swap in vector search when the catalog gets larger.
+
+    `columns` is the columns the caller may see, and search() passes the
+    filtered list. Scoring on every column instead would let a hidden one
+    raise a table's rank, so searching for a policy-tagged column name would
+    reveal through the ordering that such a column exists. Quiet, but it is
+    the same leak readable_columns() exists to prevent.
+    """
     if not terms:
         return 0
     name = row["table_name"].lower()
     desc = (row.get("description") or "").lower()
+    visible = row.get("columns") or () if columns is None else columns
     cols = " ".join(
-        f"{c['name']} {c.get('description') or ''}" for c in row.get("columns") or ()
+        f"{c['name']} {c.get('description') or ''}" for c in visible
     ).lower()
     total = 0
     for t in terms:
@@ -66,7 +77,7 @@ def search(rows: Iterable[Mapping], query: str, principals: set[str], limit: int
     terms = _terms(query)
     hits = []
     for row in visible_rows(rows, principals):
-        s = score(row, terms)
+        s = score(row, terms, readable_columns(row, principals))
         if s > 0:
             hits.append((s, bool(row.get("certified")), row))
     hits.sort(key=lambda h: (-h[0], not h[1], h[2]["full_name"]))
@@ -130,6 +141,97 @@ def describe(row: Mapping, principals: set[str]) -> dict:
         ],
         "columns_hidden_by_policy": hidden,
         "gaps": list(row.get("gaps") or ()),
+    }
+
+
+def gaps(
+    rows: Iterable[Mapping], principals: set[str], owner: str | None = None, limit: int = 25
+) -> list[dict]:
+    """Tables the caller can see that are missing something, worst first.
+
+    The steward's view rather than the analyst's: not "which table answers my
+    question" but "what should my team fix". Filtered by the caller like
+    everything else, so a gap on a table you cannot read is not your business
+    and does not tell you the table exists.
+    """
+    out = []
+    for row in visible_rows(rows, principals):
+        found = list(row.get("gaps") or ())
+        if not found:
+            continue
+        if owner is not None and owner.lower() not in (row.get("owner") or "").lower():
+            continue
+        out.append({"table": row["full_name"], "owner": row.get("owner"), "gaps": found})
+    out.sort(key=lambda g: (-len(g["gaps"]), g["table"]))
+    return out[:limit]
+
+
+def find_columns(
+    rows: Iterable[Mapping], query: str, principals: set[str], limit: int = 10
+) -> list[dict]:
+    """Columns matching a description, across every table the caller can read.
+
+    People often know the field they want and not the table it is on. Only
+    readable columns are searched, so this cannot become a way to discover
+    that a policy-tagged column exists.
+    """
+    terms = _terms(query)
+    if not terms:
+        return []
+    hits = []
+    for row in visible_rows(rows, principals):
+        for col in readable_columns(row, principals):
+            # Whole words, not substrings. Matching on substrings makes "venue"
+            # hit the column "revenue", which it did the first time this ran.
+            name = set(_terms(col["name"]))
+            description = set(_terms(col.get("description") or ""))
+            found = sum(3 * (t in name) + 1 * (t in description) for t in terms)
+            if found:
+                hits.append((found, bool(row.get("certified")), row, col))
+    hits.sort(key=lambda h: (-h[0], not h[1], h[2]["full_name"], h[3]["name"]))
+    return [
+        {
+            "table": row["full_name"],
+            "column": col["name"],
+            "type": col.get("data_type"),
+            "description": col.get("description"),
+            "certified": bool(row.get("certified")),
+        }
+        for _, _, row, col in hits[:limit]
+    ]
+
+
+def explain(row: Mapping, principals: set[str]) -> dict:
+    """Why the caller can read this table, and what is withheld on it.
+
+    Only ever called for a table the caller can already see. There is no
+    "why can I not read X", because answering that would confirm X exists,
+    turning this into a way to enumerate the tables being hidden.
+
+    Withheld columns are reported as a count plus the policy tags involved,
+    never by name. The tag is what you would ask to be granted, so naming it
+    is useful; the column name is the thing being protected.
+    """
+    mine = [
+        g
+        for g in row.get("access") or ()
+        if g.get("principal") in principals or g.get("principal") in PUBLIC_PRINCIPALS
+    ]
+    readable = {c["name"] for c in readable_columns(row, principals)}
+    withheld = [c for c in row.get("columns") or () if c["name"] not in readable]
+    tags = sorted({t for c in withheld for t in (c.get("policy_tags") or ())})
+    return {
+        "table": row["full_name"],
+        "readable_because": [
+            {"level": g.get("level"), "principal": g.get("principal"), "role": g.get("role")}
+            for g in mine
+            if g.get("level") != "policy_tag"
+        ],
+        "policy_tags_you_hold": sorted(
+            {g.get("policy_tag") for g in mine if g.get("level") == "policy_tag" and g.get("policy_tag")}
+        ),
+        "columns_withheld": len(withheld),
+        "withheld_behind_tags": tags,
     }
 
 

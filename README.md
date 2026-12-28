@@ -122,10 +122,28 @@ CATALOG_CONFIG=config/catalog.json CATALOG_CALLER=analytics-agent@your-gcp-proje
   python -m mcp_server.server
 ```
 
-Two tools: `search_catalog(query)` and `describe_table(table)`. The caller's groups come from
-`llm_callers` in the config. Tables the caller can't read never appear, and columns behind a
-policy tag the caller doesn't hold are left out of `describe_table`. To try it without Google
-Cloud, point `CATALOG_FILE` at `sample_data/catalog_export.json`.
+Five tools. The caller's groups come from `llm_callers` in the config.
+
+| Tool | For |
+|---|---|
+| `search_catalog(query)` | Find tables for a question |
+| `describe_table(table)` | One table's owner, grain, columns and verified queries |
+| `find_column(query)` | When you know the field but not the table |
+| `list_gaps(owner)` | What is undocumented or unowned, for a steward rather than an analyst |
+| `explain_access(table)` | Which grant lets you read it, and what is withheld |
+
+Every one of them is filtered by the caller, and the filtering is the point rather than a
+feature. Tables the caller can't read never appear, in any tool. Columns behind a policy tag
+the caller doesn't hold are left out of `describe_table`, are not searchable through
+`find_column`, don't raise a table's rank in `search_catalog`, and are reported by
+`explain_access` only as a count and the tags involved, never by name. A verified query whose
+SQL names such a column is dropped whole.
+
+`explain_access` deliberately cannot answer "why can I not read table X". Answering that would
+confirm X exists, which would make it a way to enumerate what is being hidden. For a table the
+caller can't see it gives the same answer as `describe_table`: no such table that you can read.
+
+To try it without Google Cloud, point `CATALOG_FILE` at `sample_data/catalog_export.json`.
 
 Add it to Claude Desktop or Claude Code as a stdio server with the same command and variables.
 

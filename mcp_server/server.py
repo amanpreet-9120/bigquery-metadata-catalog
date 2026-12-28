@@ -53,7 +53,9 @@ server = MCPServer(
     instructions=(
         "Use search_catalog to find tables for a question, then describe_table before writing SQL. "
         "Only use tables and columns these tools return. Prefer certified tables. "
-        "If a table lists gaps, say so when you rely on it."
+        "If a table lists gaps, say so when you rely on it. "
+        "Use find_column when you know the field but not the table, "
+        "list_gaps for what needs documenting, and explain_access to show why a table is readable."
     ),
 )
 
@@ -71,6 +73,31 @@ def describe_table(table: str) -> dict:
     for row in filtering.visible_rows(_load_rows(), principals):
         if row["full_name"] == table:
             return filtering.describe(row, principals)
+    return {"error": f"No table {table!r} that you can read. Use search_catalog to find one."}
+
+
+@server.tool(description="List tables that are missing documentation, an owner, or column "
+                         "descriptions. Optionally filter to one owner. Use this to find what "
+                         "needs fixing, not to answer a data question.")
+def list_gaps(owner: str | None = None, limit: int = 25) -> list[dict]:
+    return filtering.gaps(_load_rows(), _principals(), owner, max(1, min(limit, 100)))
+
+
+@server.tool(description="Find columns matching a description across every table you can read, "
+                         "for when you know the field you need but not the table. Returns the "
+                         "table, column, type and description.")
+def find_column(query: str, limit: int = 10) -> list[dict]:
+    return filtering.find_columns(_load_rows(), query, _principals(), max(1, min(limit, 25)))
+
+
+@server.tool(description="Explain why you can read a table and what is withheld on it: which "
+                         "grant gives you access, which policy tags you hold, and how many "
+                         "columns are hidden behind tags you do not.")
+def explain_access(table: str) -> dict:
+    principals = _principals()
+    for row in filtering.visible_rows(_load_rows(), principals):
+        if row["full_name"] == table:
+            return filtering.explain(row, principals)
     return {"error": f"No table {table!r} that you can read. Use search_catalog to find one."}
 
 
