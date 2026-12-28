@@ -29,6 +29,11 @@ ASPECTS_PATH = ROOT / "sample_data" / "aspects.yaml"
 PROJECT = "your-gcp-project"
 
 
+def _q(text: str) -> str:
+    """Escape a single quote for a SQL string literal."""
+    return text.replace("'", "''")
+
+
 def _col(c: tuple) -> tuple[str, str, str | None, bool]:
     name, dtype, description = c[0], c[1], c[2]
     return name, dtype, description, len(c) > 3 and bool(c[3])
@@ -47,11 +52,26 @@ def build_sql() -> str:
     for t in W.TABLES:
         full = f"`${{project}}.{t['dataset']}.{t['name']}`"
         if t.get("view"):
+            # A view's columns are computed, so CREATE VIEW ... AS SELECT has
+            # nowhere to put a description and every rebuild produces an
+            # undocumented object. In a real warehouse most of what analysts
+            # query is derived, so the tables get described once and everything
+            # built on them starts blank again. BigQuery does allow it, with an
+            # explicit column list before OPTIONS, and that is the only way.
+            described = [c for c in t["columns"] if _col(c)[2]]
+            column_sql = ""
+            if described:
+                entries = ",\n".join(
+                    f"  {_col(c)[0]} OPTIONS (description = '{_q(_col(c)[2])}')"
+                    if _col(c)[2] else f"  {_col(c)[0]}"
+                    for c in t["columns"]
+                )
+                column_sql = f"\n(\n{entries}\n)"
             opts = []
             if t.get("description"):
-                opts.append(f"  description = '{t['description']}'")
+                opts.append(f"  description = '{_q(t['description'])}'")
             option_sql = f"\nOPTIONS (\n{','.join(opts)}\n)" if opts else ""
-            out.append(f"CREATE OR REPLACE VIEW {full}{option_sql}\nAS {t['view']};")
+            out.append(f"CREATE OR REPLACE VIEW {full}{column_sql}{option_sql}\nAS {t['view']};")
             out.append("")
             continue
 
@@ -59,7 +79,7 @@ def build_sql() -> str:
         for c in t["columns"]:
             name, dtype, description, _ = _col(c)
             if description:
-                lines.append(f"  {name} {dtype} OPTIONS (description = '{description.replace(chr(39), chr(39) * 2)}')")
+                lines.append(f"  {name} {dtype} OPTIONS (description = '{_q(description)}')")
             else:
                 lines.append(f"  {name} {dtype}")
         opts = []

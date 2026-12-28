@@ -164,12 +164,22 @@ INSERT INTO `${project}.ops_final.staff_shifts` (shift_id, booking_id, staff_id,
   ('S-03', 'BK-1002', 'ST-7', 6, 85);
 
 CREATE OR REPLACE VIEW `${project}.ops_final.v_monthly_margin`
+(
+  event_month OPTIONS (description = 'Month of the event.'),
+  revenue OPTIONS (description = 'Signed contract value of non-cancelled bookings that month.'),
+  vendor_cost OPTIONS (description = 'Vendor payments against those bookings.')
+)
 OPTIONS (
   description = 'Revenue less vendor cost by event month, cancellations excluded.'
 )
 AS SELECT DATE_TRUNC(b.event_date, MONTH) AS event_month, SUM(b.contract_value) AS revenue, SUM(IFNULL(p.amount, 0)) AS vendor_cost FROM `${project}.sales_final.bookings` b LEFT JOIN `${project}.ops_final.vendor_payments` p USING (booking_id) WHERE b.status != 'cancelled' GROUP BY event_month;
 
 CREATE OR REPLACE VIEW `${project}.ops_final.v_vendor_spend_by_month`
+(
+  paid_month OPTIONS (description = 'Month the payments were made in.'),
+  vendor_name OPTIONS (description = 'Vendor paid.'),
+  spend OPTIONS (description = 'Total paid to that vendor that month.')
+)
 OPTIONS (
   description = 'Vendor spend summed by month. Already aggregated: one row per vendor per month.'
 )
@@ -226,6 +236,12 @@ INSERT INTO `${project}.marketing_final.web_sessions` (session_id, started_at, s
   ('SE-2', TIMESTAMP '2026-11-01 19:04:00', 'direct', NULL, '/');
 
 CREATE OR REPLACE VIEW `${project}.marketing_final.v_campaign_performance`
+(
+  campaign_id OPTIONS (description = 'Campaign.'),
+  month OPTIONS (description = 'Month the spend was recorded in.'),
+  spend OPTIONS (description = 'Total spent that month.'),
+  clicks OPTIONS (description = 'Total clicks that month.')
+)
 OPTIONS (
   description = 'Campaign spend and clicks by month.'
 )

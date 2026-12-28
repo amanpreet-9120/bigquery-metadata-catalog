@@ -79,3 +79,17 @@ def test_a_superseded_table_is_asked_to_be_dropped_not_documented():
     tables = conditions.load_tables(ROOT / "sample_data" / "catalog_export.json")
     old = next(t for t in tables if t.table_name == "bookings_old")
     assert old.gaps() == ["superseded by sales_final.bookings; drop it"]
+
+
+def test_views_carry_their_column_descriptions():
+    """CREATE VIEW ... AS SELECT has nowhere to put a column description, so
+    every rebuild produced an undocumented object. In a real warehouse most of
+    what analysts query is derived, so the base tables get described once and
+    everything built on them starts blank again. BigQuery allows it only with
+    an explicit column list before OPTIONS."""
+    sql = (ROOT / "sample_data" / "01_sample_tables.sql").read_text()
+    block = sql[sql.index("CREATE OR REPLACE VIEW"):]
+    block = block[:block.index(";")]
+    assert "OPTIONS (description =" in block.split("AS SELECT")[0], (
+        "the view's own columns carry no descriptions"
+    )
