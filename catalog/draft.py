@@ -29,15 +29,28 @@ from google.cloud import bigquery
 
 from .config import Config
 
-# Order matters: strings first, so a number inside a quoted string is already
-# gone by the time the numeric rule runs.
-_REDACTIONS = (
+# Strings go first and identifiers second, which is not the obvious order.
+# A backtick inside a string literal -- WHERE note = 'the `old` system' -- would
+# otherwise let the identifier rule park part of a value and carry it through
+# the redaction untouched. Killing the strings first means no stray backtick
+# survives to confuse it.
+_STRINGS = (
+    (re.compile(r"\br'[^']*'", re.I), "'?'"),            # raw strings
+    (re.compile(r'\br"[^"]*"', re.I), '"?"'),
     (re.compile(r"'(?:[^']|'')*'"), "'?'"),              # 'anything', '' escaped
     (re.compile(r'"(?:[^"]|"")*"'), '"?"'),              # "anything"
-    (re.compile(r"\br'[^']*'", re.I), "'?'"),            # raw strings
-    (re.compile(r"\b\d+\.\d+\b"), "?"),                  # decimals before integers
-    (re.compile(r"\b\d+\b"), "?"),                       # integers, including dates in strings already gone
 )
+
+_NUMBERS = (
+    (re.compile(r"\b\d+\.\d+\b"), "?"),                  # decimals before integers
+    (re.compile(r"\b\d+\b"), "?"),
+)
+
+# Backtick-quoted names are identifiers, not values: `catalog-demo-19514.x.y`
+# is where the data lives, not something about it. Redacting its digits turned
+# every table reference into `catalog-demo-?.x.y`, which hides nothing and
+# makes the evidence harder to read.
+_IDENTIFIER = re.compile(r"`[^`]*`")
 
 
 def redact_sql(sql: str) -> str:
@@ -48,9 +61,31 @@ def redact_sql(sql: str) -> str:
     the part that must not travel.
     """
     out = sql
-    for pattern, replacement in _REDACTIONS:
+    for pattern, replacement in _STRINGS:
         out = pattern.sub(replacement, out)
+
+    kept: list[str] = []
+
+    def _token(i: int) -> str:
+        # Letters, not digits: a placeholder containing a number is itself
+        # redacted by the numeric rules below, and then the identifier cannot
+        # be put back.
+        return "\x00" + "".join(chr(97 + int(d)) for d in str(i)) + "\x00"
+
+    def _park(match: re.Match) -> str:
+        kept.append(match.group(0))
+        return _token(len(kept) - 1)
+
+    out = _IDENTIFIER.sub(_park, out)
+    for pattern, replacement in _NUMBERS:
+        out = pattern.sub(replacement, out)
+    for i, name in enumerate(kept):
+        out = out.replace(_token(i), name)
     return re.sub(r"\s+", " ", out).strip()
+
+
+def _people(n: int) -> str:
+    return "1 person" if n == 1 else f"{n} people"
 
 
 @dataclass(frozen=True)
@@ -71,6 +106,7 @@ FROM `{project}`.`region-{region}`.INFORMATION_SCHEMA.JOBS AS j,
   UNNEST(j.referenced_tables) AS t
 WHERE j.creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
   AND j.job_type = 'QUERY' AND j.state = 'DONE' AND j.error_result IS NULL
+  AND j.statement_type = 'SELECT'
   AND t.project_id = '{project}' AND t.dataset_id = '{dataset}' AND t.table_id = '{table}'
 GROUP BY j.query_info.query_hashes.normalized_literals
 ORDER BY runs DESC
@@ -122,7 +158,7 @@ def prompt(ev: Evidence) -> str:
         "Draft the business context for one BigQuery table. You are writing a "
         "proposal for its owning team to correct, not a final answer.\n\n"
         f"Table: {ev.full_name} ({ev.table_type or 'unknown type'})\n"
-        f"Queried {ev.queries_30d} times by {ev.distinct_callers_30d} people in the last 30 days.\n"
+        f"Queried {ev.queries_30d} times by {_people(ev.distinct_callers_30d)} in the last 30 days.\n"
         f"Missing: {', '.join(ev.missing) or 'nothing'}\n\n"
         f"Columns:\n{cols}\n\n"
         "Queries people run against it, with all literal values removed:\n"
@@ -141,7 +177,7 @@ def review_file(ev: Evidence) -> str:
     return (
         f"# {ev.full_name}\n\n"
         f"Missing: {', '.join(ev.missing) or 'nothing'}\n"
-        f"Used: {ev.queries_30d} queries by {ev.distinct_callers_30d} people in 30 days\n\n"
+        f"Used: {ev.queries_30d} queries by {_people(ev.distinct_callers_30d)} in 30 days\n\n"
         "## Drafting prompt\n\n```\n" + prompt(ev) + "\n```\n\n"
         "## Accept\n\n"
         "Edit the proposal, then put it in the table's aspect with\n"

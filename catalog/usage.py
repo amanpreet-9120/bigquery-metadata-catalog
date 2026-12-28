@@ -14,6 +14,11 @@ three things a human would otherwise have to supply, and supply badly:
     best description of a table that exists, and nobody wrote them for that
     purpose.
 
+Only SELECT counts. Pipelines reference the tables they maintain on every run,
+so counting their statements measures the pipeline rather than the business.
+A view's DDL referencing a table is a dependency, which is a useful signal and
+a different one.
+
 Caller identity in JOBS is an email address, so this is organisational data
 about colleagues, not customer data. It stays inside BigQuery and never goes
 to a model; draft.py takes only the aggregate counts from here.
@@ -44,6 +49,12 @@ WHERE j.creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL {days} DAY)
   AND j.job_type = 'QUERY'
   AND j.state = 'DONE'
   AND j.error_result IS NULL
+  -- SELECT only. A pipeline's INSERT, MERGE and CREATE VIEW all reference the
+  -- tables they maintain, and at a client the pipeline runs far more statements
+  -- than the analysts do. Count those and the ranking surfaces the tables the
+  -- pipeline touches rather than the tables people use. Our own build and
+  -- sample loader did exactly that here before this line existed.
+  AND j.statement_type = 'SELECT'
   AND t.project_id = '{project}'
   AND t.dataset_id IN ({datasets})
 GROUP BY dataset_id, table_name

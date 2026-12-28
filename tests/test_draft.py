@@ -60,3 +60,43 @@ def test_the_drafter_cannot_write_to_the_catalog():
     text = open(source[0], encoding="utf-8").read()
     for writer in ("replace_rows", "insert_rows", "load_table_from", "update_aspects"):
         assert writer not in text, f"draft.py must not call {writer}"
+
+
+def test_table_names_survive_but_their_values_do_not():
+    """Redacting the digits in `catalog-demo-19514.x.y` hid nothing and made the
+    evidence unreadable. A backticked name is where the data lives, not data."""
+    out = draft.redact_sql(
+        "SELECT vendor_name FROM `catalog-demo-19514.ops_final.vendor_payments` "
+        "WHERE vendor_name = 'Bloom and Co' AND amount > 55213"
+    )
+    assert "`catalog-demo-19514.ops_final.vendor_payments`" in out
+    assert "Bloom" not in out and "55213" not in out
+
+
+def test_a_backtick_inside_a_string_cannot_smuggle_a_value_out():
+    """Strings are killed before identifiers are parked, so a stray backtick in
+    a value cannot make the identifier rule carry part of it through."""
+    out = draft.redact_sql(
+        "SELECT a FROM `p.d.t` WHERE note = 'migrated from the `priya-test` box'"
+    )
+    assert "priya" not in out and "migrated" not in out
+    assert "`p.d.t`" in out
+
+
+def test_more_than_ten_identifiers_are_all_restored():
+    """The placeholder index is spelled in letters; spelled in digits the
+    numeric rule eats it and the identifiers never come back."""
+    names = [f"`p.d.t{i}`" for i in range(12)]
+    out = draft.redact_sql("SELECT * FROM " + ", ".join(names) + " WHERE x = 9")
+    for name in names:
+        assert name in out, f"{name} was not restored"
+    assert "= ?" in out
+
+
+def test_usage_counts_only_what_a_person_ran():
+    """A pipeline references the tables it maintains on every run. Counting its
+    statements ranks the tables the pipeline touches, not the ones people use;
+    our own build and loader did exactly that before this filter existed."""
+    from catalog import usage
+    assert "statement_type = 'SELECT'" in usage._SQL
+    assert "statement_type = 'SELECT'" in draft._QUERY_SQL
