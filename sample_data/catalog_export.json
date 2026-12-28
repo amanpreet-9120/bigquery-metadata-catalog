@@ -25,21 +25,39 @@
         "policy_tags": []
       },
       {
+        "name": "package",
+        "data_type": "STRING",
+        "description": "Package sold, for example full planning or day-of coordination.",
+        "policy_tags": []
+      },
+      {
+        "name": "venue_city",
+        "data_type": "STRING",
+        "description": "City of the event venue.",
+        "policy_tags": []
+      },
+      {
         "name": "event_date",
         "data_type": "DATE",
-        "description": "Date of the event.",
+        "description": "Date of the event. Use for questions about upcoming or past events.",
         "policy_tags": []
       },
       {
         "name": "booked_at",
         "data_type": "TIMESTAMP",
-        "description": "When the booking was confirmed.",
+        "description": "When the booking was confirmed. Use for sales questions.",
         "policy_tags": []
       },
       {
         "name": "contract_value",
         "data_type": "NUMERIC",
         "description": "Signed contract value in AED, before discounts.",
+        "policy_tags": []
+      },
+      {
+        "name": "status",
+        "data_type": "STRING",
+        "description": "confirmed, cancelled or completed.",
         "policy_tags": []
       }
     ],
@@ -50,9 +68,15 @@
         "role": "READER",
         "column_name": null,
         "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:sales@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
       }
     ],
-    "gaps": [],
     "golden_queries": [
       {
         "question": "What did we sign last quarter?",
@@ -62,7 +86,8 @@
         "question": "How many events do we have booked per month?",
         "sql": "SELECT DATE_TRUNC(event_date, MONTH) AS month, COUNT(*) AS events\nFROM sales_final.bookings\nGROUP BY month\nORDER BY month"
       }
-    ]
+    ],
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.sales_final.customers",
@@ -84,9 +109,15 @@
         "policy_tags": []
       },
       {
+        "name": "full_name",
+        "data_type": "STRING",
+        "description": "Customer name as on the contract.",
+        "policy_tags": []
+      },
+      {
         "name": "email",
         "data_type": "STRING",
-        "description": "Contact email.",
+        "description": "Contact email. Restricted by the contact_details policy tag.",
         "policy_tags": [
           "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
         ]
@@ -94,7 +125,7 @@
       {
         "name": "phone",
         "data_type": "STRING",
-        "description": "Contact phone.",
+        "description": "Contact phone. Restricted by the contact_details policy tag.",
         "policy_tags": [
           "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
         ]
@@ -103,6 +134,12 @@
         "name": "country",
         "data_type": "STRING",
         "description": "Country of residence.",
+        "policy_tags": []
+      },
+      {
+        "name": "first_booking_date",
+        "data_type": "DATE",
+        "description": "Date of the first confirmed booking.",
         "policy_tags": []
       }
     ],
@@ -115,21 +152,27 @@
         "policy_tag": null
       },
       {
-        "level": "policy_tag",
-        "principal": "group:crm-team@example.com",
-        "role": "roles/datacatalog.categoryFineGrainedReader",
-        "column_name": "email",
-        "policy_tag": "contact_details"
+        "level": "dataset",
+        "principal": "group:sales@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
       },
       {
         "level": "policy_tag",
         "principal": "group:crm-team@example.com",
-        "role": "roles/datacatalog.categoryFineGrainedReader",
+        "role": "fineGrainedReader",
+        "column_name": "email",
+        "policy_tag": "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+      },
+      {
+        "level": "policy_tag",
+        "principal": "group:crm-team@example.com",
+        "role": "fineGrainedReader",
         "column_name": "phone",
-        "policy_tag": "contact_details"
+        "policy_tag": "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
       }
     ],
-    "gaps": [],
     "golden_queries": [
       {
         "question": "How many customers are in each country?",
@@ -139,6 +182,197 @@
         "question": "Give me the contact details for customers in a country.",
         "sql": "SELECT customer_id, email, phone\nFROM sales_final.customers\nWHERE country = @country"
       }
+    ],
+    "gaps": []
+  },
+  {
+    "full_name": "your-gcp-project.sales_final.quotes",
+    "dataset_id": "sales_final",
+    "table_name": "quotes",
+    "table_type": "BASE TABLE",
+    "description": "One row per quote issued to a prospect, before any booking exists.",
+    "owner": "group:data-team@example.com",
+    "domain": "bookings",
+    "grain": "one quote",
+    "refresh_cadence": "daily",
+    "certified": true,
+    "llm_notes": "A quote is not a sale. Use bookings for anything about revenue or events.",
+    "columns": [
+      {
+        "name": "quote_id",
+        "data_type": "STRING",
+        "description": "Unique quote reference.",
+        "policy_tags": []
+      },
+      {
+        "name": "customer_id",
+        "data_type": "STRING",
+        "description": "Prospect the quote went to. Joins to customers.customer_id.",
+        "policy_tags": []
+      },
+      {
+        "name": "package",
+        "data_type": "STRING",
+        "description": "Package quoted.",
+        "policy_tags": []
+      },
+      {
+        "name": "quoted_value",
+        "data_type": "NUMERIC",
+        "description": "Value quoted in AED. Not revenue: most quotes never convert.",
+        "policy_tags": []
+      },
+      {
+        "name": "issued_at",
+        "data_type": "TIMESTAMP",
+        "description": "When the quote was sent.",
+        "policy_tags": []
+      },
+      {
+        "name": "outcome",
+        "data_type": "STRING",
+        "description": "won, lost or open.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:sales@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": []
+  },
+  {
+    "full_name": "your-gcp-project.sales_final.packages",
+    "dataset_id": "sales_final",
+    "table_name": "packages",
+    "table_type": "BASE TABLE",
+    "description": null,
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "package_code",
+        "data_type": "STRING",
+        "description": "Short code used in bookings.package.",
+        "policy_tags": []
+      },
+      {
+        "name": "package_name",
+        "data_type": "STRING",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "tier",
+        "data_type": "STRING",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "base_price",
+        "data_type": "NUMERIC",
+        "description": "List price in AED before any discount.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:sales@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "table has no description",
+      "2 of 4 columns have no description",
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.sales_final.bookings_old",
+    "dataset_id": "sales_final",
+    "table_name": "bookings_old",
+    "table_type": "BASE TABLE",
+    "description": "Superseded by sales_final.bookings. Frozen after the 2025 migration and not maintained. Do not use for any current question.",
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "booking_ref",
+        "data_type": "STRING",
+        "description": "Old booking reference. Does not match booking_id in bookings.",
+        "policy_tags": []
+      },
+      {
+        "name": "cust_ref",
+        "data_type": "STRING",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "event_dt",
+        "data_type": "DATE",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "value_aed",
+        "data_type": "NUMERIC",
+        "description": null,
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:sales@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "3 of 4 columns have no description",
+      "no owner"
     ]
   },
   {
@@ -161,7 +395,273 @@
         "policy_tags": []
       },
       {
+        "name": "booking_id",
+        "data_type": "STRING",
+        "description": "Booking the payment is for.",
+        "policy_tags": []
+      },
+      {
+        "name": "vendor_name",
+        "data_type": "STRING",
+        "description": "Vendor paid, for example a florist or caterer.",
+        "policy_tags": []
+      },
+      {
         "name": "amount",
+        "data_type": "NUMERIC",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "paid_on",
+        "data_type": "DATE",
+        "description": "Date the payment left the account.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "table",
+        "principal": "group:finance@example.com",
+        "role": "roles/bigquery.dataViewer",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [
+      {
+        "question": "What have we paid out to vendors in total?",
+        "sql": "SELECT SUM(amount) AS paid\nFROM ops_final.vendor_payments"
+      }
+    ],
+    "gaps": [
+      "1 of 5 columns have no description",
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.ops_final.vendors",
+    "dataset_id": "ops_final",
+    "table_name": "vendors",
+    "table_type": "BASE TABLE",
+    "description": "One row per vendor we work with. Reference data, not spend.",
+    "owner": "group:ops-team@example.com",
+    "domain": "suppliers",
+    "grain": "one vendor",
+    "refresh_cadence": "weekly",
+    "certified": true,
+    "llm_notes": "Reference data only. For anything about money paid, use vendor_payments.",
+    "columns": [
+      {
+        "name": "vendor_id",
+        "data_type": "STRING",
+        "description": "Unique vendor id.",
+        "policy_tags": []
+      },
+      {
+        "name": "vendor_name",
+        "data_type": "STRING",
+        "description": "Trading name, as it appears in vendor_payments.vendor_name.",
+        "policy_tags": []
+      },
+      {
+        "name": "category",
+        "data_type": "STRING",
+        "description": "florist, catering, venue, photography or music.",
+        "policy_tags": []
+      },
+      {
+        "name": "contact_email",
+        "data_type": "STRING",
+        "description": "Vendor contact. Restricted by the contact_details policy tag.",
+        "policy_tags": [
+          "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+        ]
+      },
+      {
+        "name": "city",
+        "data_type": "STRING",
+        "description": "City the vendor operates from.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:ops@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "policy_tag",
+        "principal": "group:crm-team@example.com",
+        "role": "fineGrainedReader",
+        "column_name": "contact_email",
+        "policy_tag": "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+      }
+    ],
+    "golden_queries": [],
+    "gaps": []
+  },
+  {
+    "full_name": "your-gcp-project.ops_final.venues",
+    "dataset_id": "ops_final",
+    "table_name": "venues",
+    "table_type": "BASE TABLE",
+    "description": "One row per venue we have used. Reference data: has no event counts.",
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "venue_id",
+        "data_type": "STRING",
+        "description": "Unique venue id.",
+        "policy_tags": []
+      },
+      {
+        "name": "venue_name",
+        "data_type": "STRING",
+        "description": "Venue name.",
+        "policy_tags": []
+      },
+      {
+        "name": "city",
+        "data_type": "STRING",
+        "description": "City the venue is in.",
+        "policy_tags": []
+      },
+      {
+        "name": "capacity",
+        "data_type": "INT64",
+        "description": "Maximum seated guests.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:ops@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.ops_final.staff_shifts",
+    "dataset_id": "ops_final",
+    "table_name": "staff_shifts",
+    "table_type": "BASE TABLE",
+    "description": "One row per staff member per event shift.",
+    "owner": "group:ops-team@example.com",
+    "domain": "operations",
+    "grain": "one staff member per shift",
+    "refresh_cadence": "daily",
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "shift_id",
+        "data_type": "STRING",
+        "description": "Unique shift id.",
+        "policy_tags": []
+      },
+      {
+        "name": "booking_id",
+        "data_type": "STRING",
+        "description": "Event the shift was worked on.",
+        "policy_tags": []
+      },
+      {
+        "name": "staff_id",
+        "data_type": "STRING",
+        "description": "Staff member.",
+        "policy_tags": []
+      },
+      {
+        "name": "hours",
+        "data_type": "NUMERIC",
+        "description": "Hours worked on the shift.",
+        "policy_tags": []
+      },
+      {
+        "name": "hourly_rate",
+        "data_type": "NUMERIC",
+        "description": "Pay rate in AED. Restricted by the contact_details policy tag.",
+        "policy_tags": [
+          "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+        ]
+      }
+    ],
+    "access": [
+      {
+        "level": "table",
+        "principal": "group:ops@example.com",
+        "role": "roles/bigquery.dataViewer",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "policy_tag",
+        "principal": "group:crm-team@example.com",
+        "role": "fineGrainedReader",
+        "column_name": "hourly_rate",
+        "policy_tag": "projects/your-gcp-project/locations/eu/taxonomies/1/policyTags/2"
+      }
+    ],
+    "golden_queries": [],
+    "gaps": []
+  },
+  {
+    "full_name": "your-gcp-project.ops_final.v_monthly_margin",
+    "dataset_id": "ops_final",
+    "table_name": "v_monthly_margin",
+    "table_type": "VIEW",
+    "description": null,
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "event_month",
+        "data_type": "DATE",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "revenue",
+        "data_type": "NUMERIC",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "vendor_cost",
         "data_type": "NUMERIC",
         "description": null,
         "policy_tags": []
@@ -170,21 +670,342 @@
     "access": [
       {
         "level": "dataset",
-        "principal": "group:finance@example.com",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:ops@example.com",
         "role": "READER",
         "column_name": null,
         "policy_tag": null
       }
     ],
-    "gaps": [
-      "1 of 5 columns have no description",
-      "no owner"
-    ],
     "golden_queries": [
       {
-        "question": "What have we paid out to vendors in total?",
-        "sql": "SELECT SUM(amount) AS paid\nFROM ops_final.vendor_payments"
+        "question": "How has our margin moved month by month?",
+        "sql": "SELECT event_month, revenue - vendor_cost AS margin\nFROM ops_final.v_monthly_margin\nORDER BY event_month"
       }
+    ],
+    "gaps": [
+      "table has no description",
+      "3 of 3 columns have no description",
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.ops_final.v_vendor_spend_by_month",
+    "dataset_id": "ops_final",
+    "table_name": "v_vendor_spend_by_month",
+    "table_type": "VIEW",
+    "description": "Vendor spend summed by month. Already aggregated: one row per vendor per month.",
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "paid_month",
+        "data_type": "DATE",
+        "description": "Month the payments were made in.",
+        "policy_tags": []
+      },
+      {
+        "name": "vendor_name",
+        "data_type": "STRING",
+        "description": "Vendor paid.",
+        "policy_tags": []
+      },
+      {
+        "name": "spend",
+        "data_type": "NUMERIC",
+        "description": "Total paid to that vendor that month.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:ops@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.marketing_final.campaigns",
+    "dataset_id": "marketing_final",
+    "table_name": "campaigns",
+    "table_type": "BASE TABLE",
+    "description": "One row per marketing campaign.",
+    "owner": "group:marketing@example.com",
+    "domain": "marketing",
+    "grain": "one campaign",
+    "refresh_cadence": "weekly",
+    "certified": true,
+    "llm_notes": "Budget is approved, not spent. Use ad_spend for what actually went out.",
+    "columns": [
+      {
+        "name": "campaign_id",
+        "data_type": "STRING",
+        "description": "Unique campaign id.",
+        "policy_tags": []
+      },
+      {
+        "name": "campaign_name",
+        "data_type": "STRING",
+        "description": "Campaign name as used by the marketing team.",
+        "policy_tags": []
+      },
+      {
+        "name": "channel",
+        "data_type": "STRING",
+        "description": "search, social, email or print.",
+        "policy_tags": []
+      },
+      {
+        "name": "started_on",
+        "data_type": "DATE",
+        "description": "First day the campaign ran.",
+        "policy_tags": []
+      },
+      {
+        "name": "budget",
+        "data_type": "NUMERIC",
+        "description": "Approved budget in AED. Not what was actually spent.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:marketing@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": []
+  },
+  {
+    "full_name": "your-gcp-project.marketing_final.ad_spend",
+    "dataset_id": "marketing_final",
+    "table_name": "ad_spend",
+    "table_type": "BASE TABLE",
+    "description": "One row per campaign per channel per day.",
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "spend_date",
+        "data_type": "DATE",
+        "description": "Day the spend was recorded.",
+        "policy_tags": []
+      },
+      {
+        "name": "campaign_id",
+        "data_type": "STRING",
+        "description": "Campaign. Joins to campaigns.campaign_id.",
+        "policy_tags": []
+      },
+      {
+        "name": "channel",
+        "data_type": "STRING",
+        "description": "Channel the spend went to.",
+        "policy_tags": []
+      },
+      {
+        "name": "spend",
+        "data_type": "NUMERIC",
+        "description": "Amount spent in AED.",
+        "policy_tags": []
+      },
+      {
+        "name": "impressions",
+        "data_type": "INT64",
+        "description": "Impressions served.",
+        "policy_tags": []
+      },
+      {
+        "name": "clicks",
+        "data_type": "INT64",
+        "description": "Clicks recorded.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:marketing@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.marketing_final.web_sessions",
+    "dataset_id": "marketing_final",
+    "table_name": "web_sessions",
+    "table_type": "BASE TABLE",
+    "description": "One row per website session.",
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "session_id",
+        "data_type": "STRING",
+        "description": "Unique session id.",
+        "policy_tags": []
+      },
+      {
+        "name": "started_at",
+        "data_type": "TIMESTAMP",
+        "description": "When the session began.",
+        "policy_tags": []
+      },
+      {
+        "name": "source",
+        "data_type": "STRING",
+        "description": "Where the visitor came from.",
+        "policy_tags": []
+      },
+      {
+        "name": "campaign_id",
+        "data_type": "STRING",
+        "description": "Campaign that brought them, where known.",
+        "policy_tags": []
+      },
+      {
+        "name": "landing_page",
+        "data_type": "STRING",
+        "description": "First page of the session.",
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:marketing@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "no owner"
+    ]
+  },
+  {
+    "full_name": "your-gcp-project.marketing_final.v_campaign_performance",
+    "dataset_id": "marketing_final",
+    "table_name": "v_campaign_performance",
+    "table_type": "VIEW",
+    "description": null,
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
+    "columns": [
+      {
+        "name": "campaign_id",
+        "data_type": "STRING",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "month",
+        "data_type": "DATE",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "spend",
+        "data_type": "NUMERIC",
+        "description": null,
+        "policy_tags": []
+      },
+      {
+        "name": "clicks",
+        "data_type": "INT64",
+        "description": null,
+        "policy_tags": []
+      }
+    ],
+    "access": [
+      {
+        "level": "dataset",
+        "principal": "group:analysts@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      },
+      {
+        "level": "dataset",
+        "principal": "group:marketing@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
+      }
+    ],
+    "golden_queries": [],
+    "gaps": [
+      "table has no description",
+      "4 of 4 columns have no description",
+      "no owner"
     ]
   },
   {
@@ -201,6 +1022,12 @@
     "llm_notes": null,
     "columns": [
       {
+        "name": "lead_id",
+        "data_type": "STRING",
+        "description": "Raw lead id from the website form.",
+        "policy_tags": []
+      },
+      {
         "name": "payload",
         "data_type": "STRING",
         "description": null,
@@ -216,65 +1043,65 @@
     "access": [
       {
         "level": "dataset",
-        "principal": "group:data-team@example.com",
-        "role": "WRITER",
-        "resource": "sales_staging"
+        "principal": "group:data-eng@example.com",
+        "role": "READER",
+        "column_name": null,
+        "policy_tag": null
       }
     ],
+    "golden_queries": [],
     "gaps": [
-      "no description",
-      "no owner",
-      "no grain",
-      "columns with no description"
-    ],
-    "golden_queries": []
+      "table has no description",
+      "2 of 3 columns have no description",
+      "no owner"
+    ]
   },
   {
-    "full_name": "your-gcp-project.ops_final.v_monthly_margin",
-    "dataset_id": "ops_final",
-    "table_name": "v_monthly_margin",
-    "table_type": "VIEW",
-    "description": "Revenue and vendor cost by event month, cancelled bookings excluded.",
-    "owner": "group:data-team@example.com",
-    "domain": "finance",
-    "grain": "one row per event month",
-    "refresh_cadence": "daily",
-    "certified": true,
-    "llm_notes": "Keyed on the month of the event, not the month the booking was signed.",
+    "full_name": "your-gcp-project.sales_staging.raw_web_events",
+    "dataset_id": "sales_staging",
+    "table_name": "raw_web_events",
+    "table_type": "BASE TABLE",
+    "description": null,
+    "owner": null,
+    "domain": null,
+    "grain": null,
+    "refresh_cadence": null,
+    "certified": false,
+    "llm_notes": null,
     "columns": [
       {
-        "name": "event_month",
-        "data_type": "DATE",
-        "description": "Month of the event, truncated.",
+        "name": "event_id",
+        "data_type": "STRING",
+        "description": null,
         "policy_tags": []
       },
       {
-        "name": "revenue",
-        "data_type": "NUMERIC",
-        "description": "Sum of contract value for non-cancelled bookings.",
+        "name": "payload",
+        "data_type": "STRING",
+        "description": null,
         "policy_tags": []
       },
       {
-        "name": "vendor_cost",
-        "data_type": "NUMERIC",
-        "description": "Sum of vendor payments against those bookings.",
+        "name": "loaded_at",
+        "data_type": "TIMESTAMP",
+        "description": null,
         "policy_tags": []
       }
     ],
     "access": [
       {
         "level": "dataset",
-        "principal": "group:analysts@example.com",
+        "principal": "group:data-eng@example.com",
         "role": "READER",
-        "resource": "ops_final"
+        "column_name": null,
+        "policy_tag": null
       }
     ],
-    "gaps": [],
-    "golden_queries": [
-      {
-        "question": "How has our margin moved month by month?",
-        "sql": "SELECT event_month, revenue - vendor_cost AS margin\nFROM ops_final.v_monthly_margin\nORDER BY event_month"
-      }
+    "golden_queries": [],
+    "gaps": [
+      "table has no description",
+      "3 of 3 columns have no description",
+      "no owner"
     ]
   }
 ]

@@ -69,7 +69,7 @@
   tags: []
 
 - id: q09
-  question: Which vendor have we paid the most?
+  question: Who have we sent the most money to?
   answer: ops_final.vendor_payments
   why: vendor_name and amount.
   tags: [gap]

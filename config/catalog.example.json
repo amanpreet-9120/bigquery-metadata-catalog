@@ -2,11 +2,19 @@
   "project": "your-gcp-project",
   "region": "eu",
   "catalog_dataset": "meta",
-  "final_datasets": ["sales_final", "ops_final"],
+  "final_datasets": [
+    "sales_final",
+    "ops_final",
+    "marketing_final"
+  ],
   "business_aspect_type": "business-context",
   "aspect_location": "global",
-  "required_labels": ["owner"],
+  "required_labels": [
+    "owner"
+  ],
   "llm_callers": {
-    "analytics-agent@your-gcp-project.iam.gserviceaccount.com": ["group:analysts@example.com"]
+    "analytics-agent@your-gcp-project.iam.gserviceaccount.com": [
+      "group:analysts@example.com"
+    ]
   }
 }

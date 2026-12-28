@@ -4,19 +4,21 @@ Owner, grain and business context held in Google Knowledge Catalog, joined to ev
 BigQuery already knows about itself, and served to an AI agent over MCP as the person asking
 rather than as the service account.
 
-**It also measures whether any of that helps an agent, and on this warehouse it did not.**
-Fifteen questions with a known right answer, one selector, only the metadata changing:
+**It also measures whether any of that helps an agent, and the answer turned out to depend on
+how big the warehouse is.** Fifteen questions with a known right answer, one selector, only the
+metadata changing. The same test, on two sizes of the same warehouse:
 
-| what the agent can see | right |
-|---|---|
-| table and column names only | 9 / 15 |
-| plus descriptions | 8 / 15 |
-| plus owner, grain, certification | 8 / 15 |
-| plus verified queries | 9 / 15 |
+| what the agent can see | 5 tables | 17 tables |
+|---|---|---|
+| table and column names only | 9 / 15 | 7 / 15 |
+| plus descriptions | 8 / 15 | 8 / 15 |
+| plus owner, grain, certification | 8 / 15 | **9 / 15** |
+| plus verified queries | 9 / 15 | 8 / 15 |
 
-More metadata made table selection worse, and the fullest catalog only gets back to what the
-table names alone already scored. [Why that happens, and why a model reading the same catalog
-gets right what a word matcher gets wrong](#does-the-catalog-change-which-table-the-agent-picks).
+On five tables the catalog **cost** a question. On seventeen it **gained** two. Table names stop
+being enough as soon as there is more to confuse them with, and that is the point at which a
+catalog starts paying for itself. [Why, and what it still cannot
+fix](#does-the-catalog-change-which-table-the-agent-picks).
 
 One place that lists every final table and view, what it means, who owns it, who can read it
 and what is still missing. Everything is rebuilt from `INFORMATION_SCHEMA`, dataset access and

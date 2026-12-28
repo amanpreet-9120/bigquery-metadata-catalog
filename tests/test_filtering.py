@@ -14,7 +14,12 @@ def test_search_hides_tables_the_caller_cannot_read(rows):
 def test_tagged_columns_hidden_without_fine_grained_reader(rows):
     customers = next(r for r in rows if r["table_name"] == "customers")
     seen = filtering.describe(customers, ANALYST)
-    assert [c["name"] for c in seen["columns"]] == ["customer_id", "country"]
+    # Asserted as absence rather than an exact list: the sample warehouse grows,
+    # and a pinned list fails for the wrong reason every time a column is added.
+    names = [c["name"] for c in seen["columns"]]
+    assert "email" not in names and "phone" not in names
+    assert "customer_id" in names and "country" in names
+    assert seen["columns_hidden_by_policy"] == 2
     assert seen["columns_hidden_by_policy"] == 2
     assert {c["name"] for c in filtering.describe(customers, CRM)["columns"]} >= {"email", "phone"}
 

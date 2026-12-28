@@ -16,7 +16,15 @@ from google.iam.v1 import iam_policy_pb2, policy_pb2
 from catalog import sql_render
 from catalog.config import load
 
-TAGGED = {"email", "phone"}
+# Which columns go behind the contact_details tag, by table. It started as a
+# set of column names on customers alone; the sample now tags columns on three
+# tables, and a bare set of names would have tagged any column called "email"
+# anywhere, which is the kind of thing that is fine until it is not.
+TAGGED = {
+    "sales_final.customers": {"email", "phone"},
+    "ops_final.vendors": {"contact_email"},
+    "ops_final.staff_shifts": {"hourly_rate"},
+}
 
 
 def _taxonomy_tag(cfg, ptm: datacatalog_v1.PolicyTagManagerClient) -> str:
@@ -50,18 +58,19 @@ def main() -> None:
 
     ptm = datacatalog_v1.PolicyTagManagerClient()
     tag = _taxonomy_tag(cfg, ptm)
-    table = bq.get_table(f"{cfg.project}.sales_final.customers")
-    schema = []
-    for field in table.schema:
-        if field.name in TAGGED:
-            field = bigquery.SchemaField(
-                field.name, field.field_type, mode=field.mode, description=field.description,
-                policy_tags=bigquery.PolicyTagList(names=[tag]),
-            )
-        schema.append(field)
-    table.schema = schema
-    bq.update_table(table, ["schema"])
-    print(f"policy tag {tag} set on customers.email and customers.phone")
+    for table_key, columns in TAGGED.items():
+        table = bq.get_table(f"{cfg.project}.{table_key}")
+        schema = []
+        for field in table.schema:
+            if field.name in columns:
+                field = bigquery.SchemaField(
+                    field.name, field.field_type, mode=field.mode, description=field.description,
+                    policy_tags=bigquery.PolicyTagList(names=[tag]),
+                )
+            schema.append(field)
+        table.schema = schema
+        bq.update_table(table, ["schema"])
+        print(f"policy tag set on {table_key}: {', '.join(sorted(columns))}")
 
     if args.reader:
         policy = ptm.get_iam_policy(request=iam_policy_pb2.GetIamPolicyRequest(resource=tag))

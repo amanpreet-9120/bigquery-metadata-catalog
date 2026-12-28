@@ -6,10 +6,10 @@
         "id": "q01",
         "question": "How many bookings were confirmed in November?",
         "expected": "sales_final.bookings",
-        "chose": "sales_final.bookings",
-        "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.7979,
+        "chose": "sales_final.bookings_old",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.1413,
         "tags": []
       },
       {
@@ -18,8 +18,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 2.4276,
+        "runner_up": "sales_final.quotes",
+        "margin": 1.8225,
         "tags": [
           "confusable"
         ]
@@ -28,10 +28,10 @@
         "id": "q03",
         "question": "How much did we pay vendors last month?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 1.1215,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.152,
         "tags": [
           "gap"
         ]
@@ -40,9 +40,9 @@
         "id": "q04",
         "question": "What did we keep after paying suppliers, period by period?",
         "expected": "ops_final.v_monthly_margin",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": true,
-        "runner_up": "ops_final.vendor_payments",
+        "chose": "marketing_final.ad_spend",
+        "correct": false,
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": [
           "confusable"
@@ -54,18 +54,18 @@
         "expected": "sales_final.customers",
         "chose": "sales_final.customers",
         "correct": true,
-        "runner_up": "sales_final.bookings",
-        "margin": 0.5167,
+        "runner_up": "sales_final.quotes",
+        "margin": 0.6277,
         "tags": []
       },
       {
         "id": "q06",
         "question": "Which city hosts the most events?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 0.0419,
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "sales_staging.raw_web_events",
+        "margin": 0.4228,
         "tags": [
           "confusable"
         ]
@@ -76,8 +76,8 @@
         "expected": "sales_staging.raw_leads",
         "chose": "sales_staging.raw_leads",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.5314,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 3.8993,
         "tags": [
           "uncertified"
         ]
@@ -86,20 +86,20 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": []
       },
       {
         "id": "q09",
-        "question": "Which vendor have we paid the most?",
+        "question": "Who have we sent the most money to?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.vendor_payments",
-        "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 0.1586,
+        "chose": "marketing_final.ad_spend",
+        "correct": false,
+        "runner_up": "marketing_final.campaigns",
+        "margin": 0.0,
         "tags": [
           "gap"
         ]
@@ -110,8 +110,8 @@
         "expected": "sales_final.bookings",
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 1.3221,
+        "runner_up": "ops_final.v_vendor_spend_by_month",
+        "margin": 0.8093,
         "tags": [
           "confusable"
         ]
@@ -120,9 +120,9 @@
         "id": "q11",
         "question": "What did we bill in November?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": [
           "confusable"
@@ -132,10 +132,10 @@
         "id": "q12",
         "question": "How many customers placed their first booking this year?",
         "expected": "sales_final.customers",
-        "chose": "sales_final.bookings",
-        "correct": false,
-        "runner_up": "sales_final.customers",
-        "margin": 1.2812,
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.5132,
         "tags": [
           "confusable"
         ]
@@ -146,8 +146,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 4.2255,
+        "runner_up": "sales_final.bookings_old",
+        "margin": 1.7519,
         "tags": [
           "grain",
           "confusable"
@@ -160,7 +160,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 1.1875,
+        "margin": 2.0657,
         "tags": [
           "permission"
         ]
@@ -169,10 +169,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "sales_final.bookings",
-        "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.7979,
+        "chose": "sales_final.bookings_old",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.1413,
         "tags": []
       }
     ],
@@ -183,8 +183,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.6754,
+        "runner_up": "sales_final.customers",
+        "margin": 0.9784,
         "tags": []
       },
       {
@@ -193,8 +193,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.9895,
+        "runner_up": "sales_final.quotes",
+        "margin": 3.7121,
         "tags": [
           "confusable"
         ]
@@ -203,10 +203,10 @@
         "id": "q03",
         "question": "How much did we pay vendors last month?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 2.2549,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 1.7307,
         "tags": [
           "gap"
         ]
@@ -215,10 +215,10 @@
         "id": "q04",
         "question": "What did we keep after paying suppliers, period by period?",
         "expected": "ops_final.v_monthly_margin",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": true,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 0.0,
+        "chose": "sales_final.bookings_old",
+        "correct": false,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 2.4634,
         "tags": [
           "confusable"
         ]
@@ -229,18 +229,18 @@
         "expected": "sales_final.customers",
         "chose": "sales_final.customers",
         "correct": true,
-        "runner_up": "sales_final.bookings",
-        "margin": 0.2004,
+        "runner_up": "sales_final.quotes",
+        "margin": 0.3454,
         "tags": []
       },
       {
         "id": "q06",
         "question": "Which city hosts the most events?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "ops_final.venues",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.0905,
+        "margin": 0.089,
         "tags": [
           "confusable"
         ]
@@ -251,8 +251,8 @@
         "expected": "sales_staging.raw_leads",
         "chose": "sales_staging.raw_leads",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 2.1123,
+        "runner_up": "marketing_final.web_sessions",
+        "margin": 2.7679,
         "tags": [
           "uncertified"
         ]
@@ -261,20 +261,20 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": []
       },
       {
         "id": "q09",
-        "question": "Which vendor have we paid the most?",
+        "question": "Who have we sent the most money to?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.vendor_payments",
-        "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 0.0503,
+        "chose": "sales_final.quotes",
+        "correct": false,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 2.0292,
         "tags": [
           "gap"
         ]
@@ -285,8 +285,8 @@
         "expected": "sales_final.bookings",
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 2.3957,
+        "runner_up": "ops_final.v_vendor_spend_by_month",
+        "margin": 0.5797,
         "tags": [
           "confusable"
         ]
@@ -295,9 +295,9 @@
         "id": "q11",
         "question": "What did we bill in November?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": [
           "confusable"
@@ -307,10 +307,10 @@
         "id": "q12",
         "question": "How many customers placed their first booking this year?",
         "expected": "sales_final.customers",
-        "chose": "sales_final.bookings",
-        "correct": false,
-        "runner_up": "sales_final.customers",
-        "margin": 0.0498,
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.3713,
         "tags": [
           "confusable"
         ]
@@ -321,8 +321,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.0784,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 2.4491,
         "tags": [
           "grain",
           "confusable"
@@ -335,7 +335,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 1.132,
+        "margin": 2.4413,
         "tags": [
           "permission"
         ]
@@ -344,10 +344,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 1.6224,
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "sales_final.bookings_old",
+        "margin": 1.3211,
         "tags": []
       }
     ],
@@ -358,8 +358,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.78,
+        "runner_up": "sales_final.customers",
+        "margin": 1.0576,
         "tags": []
       },
       {
@@ -368,8 +368,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 2.1535,
+        "runner_up": "sales_final.quotes",
+        "margin": 3.9354,
         "tags": [
           "confusable"
         ]
@@ -378,10 +378,10 @@
         "id": "q03",
         "question": "How much did we pay vendors last month?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 2.3769,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 2.1798,
         "tags": [
           "gap"
         ]
@@ -390,10 +390,10 @@
         "id": "q04",
         "question": "What did we keep after paying suppliers, period by period?",
         "expected": "ops_final.v_monthly_margin",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": true,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 0.0,
+        "chose": "sales_final.bookings_old",
+        "correct": false,
+        "runner_up": "ops_final.vendors",
+        "margin": 0.535,
         "tags": [
           "confusable"
         ]
@@ -404,18 +404,18 @@
         "expected": "sales_final.customers",
         "chose": "sales_final.customers",
         "correct": true,
-        "runner_up": "sales_final.bookings",
-        "margin": 0.1932,
+        "runner_up": "sales_final.quotes",
+        "margin": 0.4147,
         "tags": []
       },
       {
         "id": "q06",
         "question": "Which city hosts the most events?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 0.0312,
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "ops_final.venues",
+        "margin": 0.011,
         "tags": [
           "confusable"
         ]
@@ -426,8 +426,8 @@
         "expected": "sales_staging.raw_leads",
         "chose": "sales_staging.raw_leads",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.9716,
+        "runner_up": "marketing_final.web_sessions",
+        "margin": 2.5705,
         "tags": [
           "uncertified"
         ]
@@ -436,20 +436,20 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": []
       },
       {
         "id": "q09",
-        "question": "Which vendor have we paid the most?",
+        "question": "Who have we sent the most money to?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.vendor_payments",
-        "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 0.0594,
+        "chose": "sales_final.quotes",
+        "correct": false,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 2.0206,
         "tags": [
           "gap"
         ]
@@ -460,8 +460,8 @@
         "expected": "sales_final.bookings",
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 2.4676,
+        "runner_up": "ops_final.v_vendor_spend_by_month",
+        "margin": 0.1908,
         "tags": [
           "confusable"
         ]
@@ -470,9 +470,9 @@
         "id": "q11",
         "question": "What did we bill in November?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": [
           "confusable"
@@ -482,10 +482,10 @@
         "id": "q12",
         "question": "How many customers placed their first booking this year?",
         "expected": "sales_final.customers",
-        "chose": "sales_final.bookings",
-        "correct": false,
-        "runner_up": "sales_final.customers",
-        "margin": 0.0864,
+        "chose": "sales_final.customers",
+        "correct": true,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.282,
         "tags": [
           "confusable"
         ]
@@ -496,8 +496,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.2432,
+        "runner_up": "ops_final.vendor_payments",
+        "margin": 2.6285,
         "tags": [
           "grain",
           "confusable"
@@ -510,7 +510,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 1.5833,
+        "margin": 2.7001,
         "tags": [
           "permission"
         ]
@@ -519,10 +519,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 1.5326,
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "sales_final.bookings_old",
+        "margin": 1.507,
         "tags": []
       }
     ],
@@ -533,8 +533,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.7237,
+        "runner_up": "sales_final.customers",
+        "margin": 1.1731,
         "tags": []
       },
       {
@@ -543,8 +543,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 4.7091,
+        "runner_up": "sales_final.quotes",
+        "margin": 7.5198,
         "tags": [
           "confusable"
         ]
@@ -553,10 +553,10 @@
         "id": "q03",
         "question": "How much did we pay vendors last month?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 1.6521,
+        "runner_up": "ops_final.v_monthly_margin",
+        "margin": 0.9087,
         "tags": [
           "gap"
         ]
@@ -565,10 +565,10 @@
         "id": "q04",
         "question": "What did we keep after paying suppliers, period by period?",
         "expected": "ops_final.v_monthly_margin",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": true,
-        "runner_up": "ops_final.vendor_payments",
-        "margin": 0.0,
+        "chose": "sales_final.bookings_old",
+        "correct": false,
+        "runner_up": "ops_final.vendors",
+        "margin": 0.5311,
         "tags": [
           "confusable"
         ]
@@ -579,18 +579,18 @@
         "expected": "sales_final.customers",
         "chose": "sales_final.customers",
         "correct": true,
-        "runner_up": "sales_final.bookings",
-        "margin": 0.4419,
+        "runner_up": "sales_final.quotes",
+        "margin": 0.653,
         "tags": []
       },
       {
         "id": "q06",
         "question": "Which city hosts the most events?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "ops_final.venues",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.0462,
+        "margin": 0.2828,
         "tags": [
           "confusable"
         ]
@@ -601,8 +601,8 @@
         "expected": "sales_staging.raw_leads",
         "chose": "sales_staging.raw_leads",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 2.1421,
+        "runner_up": "marketing_final.web_sessions",
+        "margin": 2.4862,
         "tags": [
           "uncertified"
         ]
@@ -611,20 +611,20 @@
         "id": "q08",
         "question": "On average, how much is a wedding we sell worth?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": []
       },
       {
         "id": "q09",
-        "question": "Which vendor have we paid the most?",
+        "question": "Who have we sent the most money to?",
         "expected": "ops_final.vendor_payments",
-        "chose": "ops_final.vendor_payments",
-        "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 2.4946,
+        "chose": "sales_final.quotes",
+        "correct": false,
+        "runner_up": "marketing_final.ad_spend",
+        "margin": 2.1736,
         "tags": [
           "gap"
         ]
@@ -636,7 +636,7 @@
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.3813,
+        "margin": 0.6285,
         "tags": [
           "confusable"
         ]
@@ -645,9 +645,9 @@
         "id": "q11",
         "question": "What did we bill in November?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
+        "chose": "marketing_final.ad_spend",
         "correct": false,
-        "runner_up": "ops_final.vendor_payments",
+        "runner_up": "marketing_final.campaigns",
         "margin": 0.0,
         "tags": [
           "confusable"
@@ -660,7 +660,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.1211,
+        "margin": 0.7124,
         "tags": [
           "confusable"
         ]
@@ -671,8 +671,8 @@
         "expected": "sales_final.bookings",
         "chose": "sales_final.bookings",
         "correct": true,
-        "runner_up": "ops_final.v_monthly_margin",
-        "margin": 1.3495,
+        "runner_up": "sales_final.quotes",
+        "margin": 2.8669,
         "tags": [
           "grain",
           "confusable"
@@ -685,7 +685,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 1.7103,
+        "margin": 3.1959,
         "tags": [
           "permission"
         ]
@@ -694,10 +694,10 @@
         "id": "q15",
         "question": "How many bookings were cancelled?",
         "expected": "sales_final.bookings",
-        "chose": "ops_final.v_monthly_margin",
-        "correct": false,
-        "runner_up": "sales_final.bookings",
-        "margin": 1.6538,
+        "chose": "sales_final.bookings",
+        "correct": true,
+        "runner_up": "sales_final.bookings_old",
+        "margin": 1.2211,
         "tags": []
       }
     ]
