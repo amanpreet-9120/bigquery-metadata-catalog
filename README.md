@@ -4,11 +4,23 @@ Owner, grain and business context held in Google Knowledge Catalog, joined to ev
 BigQuery already knows about itself, and served to an AI agent over MCP as the person asking
 rather than as the service account.
 
+**It also measures whether any of that helps an agent, and on this warehouse it did not.**
+Fifteen questions with a known right answer, one selector, only the metadata changing:
+
+| what the agent can see | right |
+|---|---|
+| table and column names only | 9 / 15 |
+| plus descriptions | 8 / 15 |
+| plus owner, grain, certification | 8 / 15 |
+| plus verified queries | 9 / 15 |
+
+More metadata made table selection worse, and the fullest catalog only gets back to what the
+table names alone already scored. [Why that happens, and why a model reading the same catalog
+gets right what a word matcher gets wrong](#does-the-catalog-change-which-table-the-agent-picks).
+
 One place that lists every final table and view, what it means, who owns it, who can read it
 and what is still missing. Everything is rebuilt from `INFORMATION_SCHEMA`, dataset access and
-table IAM, so it cannot drift away from the warehouse. There is also an evaluation that asks
-whether any of it changes the table an agent picks, which is the only question that decides
-whether a catalog is worth maintaining.
+table IAM, so it cannot drift away from the warehouse.
 
 Runs on sample data for an invented events company. Nothing here needs a key to read.
 
@@ -41,15 +53,9 @@ python3 -m eval.run
 ```
 
 Fifteen questions a person would really ask this warehouse, each with the table that should
-answer it, run three times over the same questions and the same selector, changing only how
-much the agent is told:
-
-| what the agent can see | right |
-|---|---|
-| table and column names only | 9 / 15 |
-| plus descriptions | 8 / 15 |
-| plus owner, grain, certification | 8 / 15 |
-| plus verified queries | 9 / 15 |
+answer it, run four times over the same questions and the same selector, changing only how
+much the agent is told. The scores are in the table at the top of this page, and they are the
+only copy of them here: a number that appears twice is a number that goes stale once.
 
 Richer metadata makes it worse, and the reason matters more than the number. The selector that
 produces this table matches words rather than reading them. The monthly margin view's
