@@ -17,7 +17,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 
 from catalog.config import load
-from mcp_server import filtering
+from mcp_server import filtering, sql_check
 
 _cache: dict = {"rows": None, "at": 0.0}
 
@@ -54,7 +54,9 @@ server = MCPServer(
         "Use search_catalog to find tables for a question, then describe_table before writing SQL. "
         "Only use tables and columns these tools return. Prefer certified tables. "
         "If a table lists gaps, say so when you rely on it. "
-        "Use find_column when you know the field but not the table, "
+        "Call check_sql on every query you write before showing it to the user. "
+        "Use list_domains when you do not know what the business records, "
+        "find_column when you know the field but not the table, "
         "list_gaps for what needs documenting, and explain_access to show why a table is readable."
     ),
 )
@@ -96,6 +98,58 @@ def explain_access(table: str) -> dict:
     principals = _principals()
     row, error = filtering.resolve(_load_rows(), table, principals)
     return filtering.explain(row, principals) if row else {"error": error}
+
+
+@server.tool(description="Check a query against the catalog BEFORE running it. Reports a "
+                         "superseded table, a column you may not read, a date column that is "
+                         "not the preferred one, and columns that belong to no table in the "
+                         "query. Runs nothing and reads no data. Call this on any SQL you write.")
+def check_sql(sql: str) -> dict:
+    findings = sql_check.check(sql, _load_rows(), _principals())
+    return {
+        "findings": findings,
+        "ok": not any(f["level"] == sql_check.ERROR for f in findings),
+    }
+
+
+@server.tool(description="List the business domains in the warehouse and how many tables each "
+                         "has. Use this first when you do not yet know what this business "
+                         "records, instead of guessing table names.")
+def list_domains() -> list[dict]:
+    return filtering.domains(_load_rows(), _principals())
+
+
+@server.tool(description="How heavily a table is used and who owns it. Use it to judge whether "
+                         "a table is current, or to tell the user who to ask. Returns counts "
+                         "only, never who ran what.")
+def who_uses(table: str) -> dict:
+    return filtering.who_uses(_load_rows(), table, _principals())
+
+
+@server.tool(description="Gather what is known about an undocumented table so you can PROPOSE "
+                         "its business context for a human to approve. Returns the schema, the "
+                         "usage and what is missing. Your proposal is a suggestion to be "
+                         "checked, never an answer: say 'unclear' where the evidence does not "
+                         "support one, and never propose an owner, because usage says who reads "
+                         "a table and not who is answerable for it. Nothing you write here "
+                         "reaches the catalog.")
+def draft_context(table: str) -> dict:
+    principals = _principals()
+    row, error = filtering.resolve(_load_rows(), table, principals)
+    if row is None:
+        return {"error": error}
+    return {
+        "table": row["full_name"],
+        "type": row.get("table_type"),
+        "missing": list(row.get("gaps") or ()),
+        "queries_30d": int(row.get("queries_30d") or 0),
+        "distinct_callers_30d": int(row.get("distinct_callers_30d") or 0),
+        "columns": filtering.readable_columns(row, principals),
+        "propose": ["grain", "domain", "description", "not_for"],
+        "note": ("Past query shapes are not available here; run catalog.draft for those. "
+                 "Propose only what the columns and usage above support."),
+    }
+
 
 
 if __name__ == "__main__":

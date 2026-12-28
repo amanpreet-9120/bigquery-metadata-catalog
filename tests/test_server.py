@@ -29,6 +29,10 @@ def test_tools_are_listed(server):
         "list_gaps",
         "find_column",
         "explain_access",
+        "check_sql",
+        "list_domains",
+        "who_uses",
+        "draft_context",
     }
 
 

@@ -279,3 +279,40 @@ def principals_for(caller: str, mapping: Mapping[str, Sequence[str]]) -> set[str
     if caller.endswith(".gserviceaccount.com") and ":" not in caller:
         own = f"serviceAccount:{caller}"
     return {own, *mapping.get(caller, ())}
+
+
+def domains(rows, principals: set[str]) -> list[dict]:
+    """The shape of the warehouse, for an agent that has just arrived.
+
+    Search only helps someone who already knows roughly what to search for. A
+    model with no idea what this business even records guesses table names,
+    which is the worst way to start.
+    """
+    counts: dict[str, dict] = {}
+    for row in visible_rows(rows, principals):
+        name = row.get("domain") or "(no domain set)"
+        entry = counts.setdefault(name, {"domain": name, "tables": 0, "certified": 0})
+        entry["tables"] += 1
+        if row.get("certified"):
+            entry["certified"] += 1
+    return sorted(counts.values(), key=lambda d: (-d["tables"], d["domain"]))
+
+
+def who_uses(rows, table: str, principals: set[str]) -> dict:
+    """How heavily a table is used. Sometimes the answer to a data question is
+    a person to ask rather than a query to write.
+
+    Counts only. The query history records the email of whoever ran each query
+    and that is not returned: how many people use a table is useful, which
+    named colleagues looked at what last week is surveillance.
+    """
+    row, error = resolve(rows, table, principals)
+    if row is None:
+        return {"error": error}
+    return {
+        "table": row["full_name"],
+        "queries_30d": int(row.get("queries_30d") or 0),
+        "distinct_callers_30d": int(row.get("distinct_callers_30d") or 0),
+        "last_queried_at": row.get("last_queried_at"),
+        "owner": row.get("owner"),
+    }
