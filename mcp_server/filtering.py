@@ -155,6 +155,10 @@ def describe(row: Mapping, principals: set[str]) -> dict:
         "refresh_cadence": row.get("refresh_cadence"),
         "certified": bool(row.get("certified")),
         "notes_for_agents": row.get("llm_notes"),
+        "superseded_by": row.get("superseded_by"),
+        "preferred_date_column": row.get("preferred_date_column"),
+        "join_hints": row.get("join_hints"),
+        "not_for": row.get("not_for"),
         "columns": [
             {"name": c["name"], "type": c["data_type"], "description": c.get("description")}
             for c in cols

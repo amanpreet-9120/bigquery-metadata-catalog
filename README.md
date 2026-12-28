@@ -12,13 +12,18 @@ metadata changing. The same test, on two sizes of the same warehouse:
 |---|---|---|
 | table and column names only | 9 / 15 | 7 / 15 |
 | plus descriptions | 8 / 15 | 8 / 15 |
-| plus owner, grain, certification | 8 / 15 | **9 / 15** |
+| plus owner, grain, certification | 8 / 15 | **8 / 15** |
 | plus verified queries | 9 / 15 | 8 / 15 |
 
-On five tables the catalog **cost** a question. On seventeen it **gained** two. Table names stop
-being enough as soon as there is more to confuse them with, and that is the point at which a
-catalog starts paying for itself. [Why, and what it still cannot
-fix](#does-the-catalog-change-which-table-the-agent-picks).
+Names alone fall away as the warehouse grows: 9 right on five tables, 7 on seventeen. A catalog
+is worth building at the point where names stop being enough, and that point is a property of the
+warehouse, not of the catalog.
+
+**The measurement also found something perverse.** The selector is BM25, which divides a table's
+score by the length of its entry. So documenting a table well pushes it **down** the ranking.
+Adding a true, useful date hint and join hint to `bookings`, fourteen words, cost it a question it
+had been getting right. A model reading the same entry is unaffected: length is not evidence to a
+reader. [The isolated case](#does-the-catalog-change-which-table-the-agent-picks).
 
 One place that lists every final table and view, what it means, who owns it, who can read it
 and what is still missing. Everything is rebuilt from `INFORMATION_SCHEMA`, dataset access and

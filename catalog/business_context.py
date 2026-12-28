@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
-FIELDS = ("owner", "domain", "grain", "refresh_cadence", "certified", "llm_notes")
+FIELDS = ("owner", "domain", "grain", "refresh_cadence", "certified", "llm_notes",
+          "superseded_by", "preferred_date_column", "join_hints", "not_for")
 _CADENCES = {"hourly", "daily", "weekly", "monthly", "ad_hoc"}
 
 
@@ -21,6 +22,10 @@ class BusinessContext:
     refresh_cadence: str | None = None
     certified: bool | None = None
     llm_notes: str | None = None
+    superseded_by: str | None = None
+    preferred_date_column: str | None = None
+    join_hints: str | None = None
+    not_for: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -42,6 +47,8 @@ def problems(ctx: BusinessContext) -> list[str]:
         out.append(f"unknown refresh cadence {ctx.refresh_cadence!r}")
     if ctx.certified and not ctx.owner:
         out.append("certified without an owner")
+    if ctx.certified and ctx.superseded_by:
+        out.append("certified but superseded")
     return out
 
 

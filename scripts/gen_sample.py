@@ -150,6 +150,10 @@ def build_export() -> list[dict]:
                 "refresh_cadence": aspect.get("refresh_cadence"),
                 "certified": bool(aspect.get("certified")),
                 "llm_notes": aspect.get("llm_notes"),
+                "superseded_by": aspect.get("superseded_by"),
+                "preferred_date_column": aspect.get("preferred_date_column"),
+                "join_hints": aspect.get("join_hints"),
+                "not_for": aspect.get("not_for"),
                 "columns": [
                     {
                         "name": _col(c)[0],

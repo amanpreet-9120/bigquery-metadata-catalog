@@ -49,6 +49,8 @@ TABLES: list[dict] = [
             "refresh_cadence": "daily",
             "certified": True,
             "llm_notes": "Filter on event_date for event questions and booked_at for sales questions.",
+            "preferred_date_column": "event_date",
+            "join_hints": "Joins to customers on customer_id, to vendor_payments on booking_id, to packages on package.",
         },
         "golden_queries": [
             {
@@ -156,6 +158,14 @@ TABLES: list[dict] = [
             ("event_dt", "DATE", None),
             ("value_aed", "NUMERIC", None),
         ],
+        "aspect": {
+            "owner": "group:data-team@example.com",
+            "domain": "bookings",
+            "grain": "one booking per event, as recorded before the 2025 migration",
+            "certified": False,
+            "superseded_by": "sales_final.bookings",
+            "not_for": "Any current question. Frozen in 2025 and no longer loaded.",
+        },
         "rows": [
             ("'OLD-22'", "'CU-22'", "'2025-02-11'", "91000"),
             ("'OLD-23'", "'CU-23'", "'2025-06-30'", "120000"),
@@ -282,6 +292,15 @@ TABLES: list[dict] = [
             ("vendor_name", "STRING", "Vendor paid."),
             ("spend", "NUMERIC", "Total paid to that vendor that month."),
         ],
+        "aspect": {
+            "owner": "group:ops-team@example.com",
+            "domain": "operations",
+            "grain": "one row per vendor per month",
+            "refresh_cadence": "daily",
+            "certified": True,
+            "not_for": "Per-payment or per-booking questions. Already summed by month, so "
+                       "individual payments are gone.",
+        },
     },
     # ------------------------------------------------------------ marketing
     {

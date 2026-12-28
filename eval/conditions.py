@@ -54,6 +54,10 @@ class Table:
     refresh_cadence: str | None = None
     certified: bool | None = None
     table_type: str | None = None
+    superseded_by: str | None = None
+    preferred_date_column: str | None = None
+    join_hints: str | None = None
+    not_for: str | None = None
     golden_queries: list[dict] | None = None
 
     @property
@@ -97,6 +101,19 @@ class Table:
             lines.append(f"Refreshed {self.refresh_cadence}.")
         if self.table_type and self.table_type.upper() == "VIEW":
             lines.append("This is a view, already aggregated.")
+        # The four fields a machine cannot infer. Note that three of them are
+        # negative or redirecting information: they tell a reader what NOT to
+        # do. A word matcher cannot represent negation at all, so these lines
+        # can only ever raise a table's score, including on the questions they
+        # exist to rule it out of. That is the point of measuring them.
+        if self.superseded_by:
+            lines.append(f"Superseded by {self.superseded_by}. Do not use it.")
+        if self.not_for:
+            lines.append(f"Cannot answer: {self.not_for}")
+        if self.preferred_date_column:
+            lines.append(f"Filter on {self.preferred_date_column} unless asked otherwise.")
+        if self.join_hints:
+            lines.append(self.join_hints)
 
         if level == "catalog":
             return "\n".join(lines)
@@ -140,6 +157,10 @@ def load_tables(path: str | Path) -> list[Table]:
             refresh_cadence=r.get("refresh_cadence"),
             certified=r.get("certified"),
             table_type=r.get("table_type"),
+            superseded_by=r.get("superseded_by"),
+            preferred_date_column=r.get("preferred_date_column"),
+            join_hints=r.get("join_hints"),
+            not_for=r.get("not_for"),
             golden_queries=r.get("golden_queries") or [],
         )
         for r in records

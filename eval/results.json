@@ -359,7 +359,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.customers",
-        "margin": 1.0576,
+        "margin": 0.8889,
         "tags": []
       },
       {
@@ -369,7 +369,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.quotes",
-        "margin": 3.9354,
+        "margin": 3.7092,
         "tags": [
           "confusable"
         ]
@@ -381,7 +381,7 @@
         "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
         "runner_up": "ops_final.v_monthly_margin",
-        "margin": 2.1798,
+        "margin": 1.8854,
         "tags": [
           "gap"
         ]
@@ -390,10 +390,10 @@
         "id": "q04",
         "question": "What did we keep after paying suppliers, period by period?",
         "expected": "ops_final.v_monthly_margin",
-        "chose": "sales_final.bookings_old",
+        "chose": "ops_final.vendors",
         "correct": false,
-        "runner_up": "ops_final.vendors",
-        "margin": 0.535,
+        "runner_up": "sales_final.bookings_old",
+        "margin": 0.0977,
         "tags": [
           "confusable"
         ]
@@ -404,18 +404,18 @@
         "expected": "sales_final.customers",
         "chose": "sales_final.customers",
         "correct": true,
-        "runner_up": "sales_final.quotes",
-        "margin": 0.4147,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.2627,
         "tags": []
       },
       {
         "id": "q06",
         "question": "Which city hosts the most events?",
         "expected": "sales_final.bookings",
-        "chose": "sales_final.bookings",
-        "correct": true,
-        "runner_up": "ops_final.venues",
-        "margin": 0.011,
+        "chose": "ops_final.venues",
+        "correct": false,
+        "runner_up": "sales_final.bookings",
+        "margin": 0.0814,
         "tags": [
           "confusable"
         ]
@@ -427,7 +427,7 @@
         "chose": "sales_staging.raw_leads",
         "correct": true,
         "runner_up": "marketing_final.web_sessions",
-        "margin": 2.5705,
+        "margin": 2.5175,
         "tags": [
           "uncertified"
         ]
@@ -449,7 +449,7 @@
         "chose": "sales_final.quotes",
         "correct": false,
         "runner_up": "marketing_final.ad_spend",
-        "margin": 2.0206,
+        "margin": 2.1174,
         "tags": [
           "gap"
         ]
@@ -461,7 +461,7 @@
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
         "runner_up": "ops_final.v_vendor_spend_by_month",
-        "margin": 0.1908,
+        "margin": 0.2774,
         "tags": [
           "confusable"
         ]
@@ -485,7 +485,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.282,
+        "margin": 0.1073,
         "tags": [
           "confusable"
         ]
@@ -497,7 +497,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "ops_final.vendor_payments",
-        "margin": 2.6285,
+        "margin": 2.4449,
         "tags": [
           "grain",
           "confusable"
@@ -510,7 +510,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 2.7001,
+        "margin": 2.6269,
         "tags": [
           "permission"
         ]
@@ -522,7 +522,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.bookings_old",
-        "margin": 1.507,
+        "margin": 1.4967,
         "tags": []
       }
     ],
@@ -534,7 +534,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.customers",
-        "margin": 1.1731,
+        "margin": 1.0354,
         "tags": []
       },
       {
@@ -544,7 +544,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.quotes",
-        "margin": 7.5198,
+        "margin": 7.3648,
         "tags": [
           "confusable"
         ]
@@ -556,7 +556,7 @@
         "chose": "ops_final.v_vendor_spend_by_month",
         "correct": false,
         "runner_up": "ops_final.v_monthly_margin",
-        "margin": 0.9087,
+        "margin": 0.6713,
         "tags": [
           "gap"
         ]
@@ -565,10 +565,10 @@
         "id": "q04",
         "question": "What did we keep after paying suppliers, period by period?",
         "expected": "ops_final.v_monthly_margin",
-        "chose": "sales_final.bookings_old",
+        "chose": "ops_final.vendors",
         "correct": false,
-        "runner_up": "ops_final.vendors",
-        "margin": 0.5311,
+        "runner_up": "sales_final.bookings_old",
+        "margin": 0.0982,
         "tags": [
           "confusable"
         ]
@@ -580,7 +580,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.quotes",
-        "margin": 0.653,
+        "margin": 0.6343,
         "tags": []
       },
       {
@@ -590,7 +590,7 @@
         "chose": "ops_final.venues",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.2828,
+        "margin": 0.3401,
         "tags": [
           "confusable"
         ]
@@ -602,7 +602,7 @@
         "chose": "sales_staging.raw_leads",
         "correct": true,
         "runner_up": "marketing_final.web_sessions",
-        "margin": 2.4862,
+        "margin": 2.4378,
         "tags": [
           "uncertified"
         ]
@@ -624,7 +624,7 @@
         "chose": "sales_final.quotes",
         "correct": false,
         "runner_up": "marketing_final.ad_spend",
-        "margin": 2.1736,
+        "margin": 2.2591,
         "tags": [
           "gap"
         ]
@@ -636,7 +636,7 @@
         "chose": "ops_final.v_monthly_margin",
         "correct": false,
         "runner_up": "sales_final.bookings",
-        "margin": 0.6285,
+        "margin": 0.6631,
         "tags": [
           "confusable"
         ]
@@ -660,7 +660,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 0.7124,
+        "margin": 0.4928,
         "tags": [
           "confusable"
         ]
@@ -672,7 +672,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.quotes",
-        "margin": 2.8669,
+        "margin": 2.6859,
         "tags": [
           "grain",
           "confusable"
@@ -685,7 +685,7 @@
         "chose": "sales_final.customers",
         "correct": true,
         "runner_up": "sales_final.bookings",
-        "margin": 3.1959,
+        "margin": 3.0513,
         "tags": [
           "permission"
         ]
@@ -697,7 +697,7 @@
         "chose": "sales_final.bookings",
         "correct": true,
         "runner_up": "sales_final.bookings_old",
-        "margin": 1.2211,
+        "margin": 1.2525,
         "tags": []
       }
     ]

@@ -6,45 +6,115 @@
       "name": "owner",
       "type": "string",
       "index": 1,
-      "annotations": {"displayName": "Owner", "description": "Person or team answerable for this table, as an email or group."},
-      "constraints": {"required": true}
+      "annotations": {
+        "displayName": "Owner",
+        "description": "Person or team answerable for this table, as an email or group."
+      },
+      "constraints": {
+        "required": true
+      }
     },
     {
       "name": "domain",
       "type": "string",
       "index": 2,
-      "annotations": {"displayName": "Domain", "description": "Business area, for example bookings, vendors or finance."}
+      "annotations": {
+        "displayName": "Domain",
+        "description": "Business area, for example bookings, vendors or finance."
+      }
     },
     {
       "name": "grain",
       "type": "string",
       "index": 3,
-      "annotations": {"displayName": "Grain", "description": "What one row represents, for example one booking per event date."}
+      "annotations": {
+        "displayName": "Grain",
+        "description": "What one row represents, for example one booking per event date."
+      }
     },
     {
       "name": "refresh_cadence",
       "type": "enum",
       "index": 4,
-      "annotations": {"displayName": "Refresh cadence"},
+      "annotations": {
+        "displayName": "Refresh cadence"
+      },
       "enumValues": [
-        {"name": "hourly", "index": 1},
-        {"name": "daily", "index": 2},
-        {"name": "weekly", "index": 3},
-        {"name": "monthly", "index": 4},
-        {"name": "ad_hoc", "index": 5}
+        {
+          "name": "hourly",
+          "index": 1
+        },
+        {
+          "name": "daily",
+          "index": 2
+        },
+        {
+          "name": "weekly",
+          "index": 3
+        },
+        {
+          "name": "monthly",
+          "index": 4
+        },
+        {
+          "name": "ad_hoc",
+          "index": 5
+        }
       ]
     },
     {
       "name": "certified",
       "type": "bool",
       "index": 5,
-      "annotations": {"displayName": "Certified", "description": "The owner has signed this table off for reporting and AI use."}
+      "annotations": {
+        "displayName": "Certified",
+        "description": "The owner has signed this table off for reporting and AI use."
+      }
     },
     {
       "name": "llm_notes",
       "type": "string",
       "index": 6,
-      "annotations": {"displayName": "Notes for AI agents", "description": "Short guidance an agent should follow, for example which date column to filter on."}
+      "annotations": {
+        "displayName": "Notes for AI agents",
+        "description": "Short guidance an agent should follow, for example which date column to filter on."
+      }
+    },
+    {
+      "name": "superseded_by",
+      "type": "string",
+      "index": 7,
+      "annotations": {
+        "displayName": "Superseded by",
+        "description": "If this table has been replaced, the full name of the table that replaced it. Leave blank for a table that is current."
+      }
+    },
+    {
+      "name": "preferred_date_column",
+      "type": "string",
+      "index": 8,
+      "annotations": {
+        "displayName": "Preferred date column",
+        "description": "When the table has several dates, the one to filter on unless the question says otherwise, for example event_date rather than booked_at."
+      }
+    },
+    {
+      "name": "join_hints",
+      "type": "string",
+      "index": 9,
+      "annotations": {
+        "displayName": "How to join",
+        "description": "How this table joins to others, for example joins to customers on customer_id."
+      }
+    },
+    {
+      "name": "not_for",
+      "type": "string",
+      "index": 10,
+      "annotations": {
+        "displayName": "What this does not answer",
+        "description": "Questions this table cannot answer, so an agent rules it out instead of guessing, for example already aggregated by month, so no per-row detail."
+      }
     }
   ]
 }

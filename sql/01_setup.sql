@@ -35,6 +35,10 @@ CREATE OR REPLACE TABLE `${project}.${catalog}.catalog_business_context` (
   refresh_cadence STRING,
   certified BOOL OPTIONS (description = 'True when the owner has signed off the table for reporting and AI use.'),
   llm_notes STRING OPTIONS (description = 'Short guidance for AI agents, for example which date column to filter on.'),
+  superseded_by STRING OPTIONS (description = 'Full name of the table that replaced this one. Null when the table is current.'),
+  preferred_date_column STRING OPTIONS (description = 'The date column to filter on when the table has several and the question does not say which.'),
+  join_hints STRING OPTIONS (description = 'How this table joins to others, so an agent does not guess a join and silently duplicate rows.'),
+  not_for STRING OPTIONS (description = 'Questions this table cannot answer, so an agent can rule it out rather than guess.'),
   collected_at TIMESTAMP NOT NULL
 )
 OPTIONS (description = 'Business context from the business-context aspect in Knowledge Catalog.');

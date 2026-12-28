@@ -11,6 +11,10 @@
     "refresh_cadence": "daily",
     "certified": true,
     "llm_notes": "Filter on event_date for event questions and booked_at for sales questions.",
+    "superseded_by": null,
+    "preferred_date_column": "event_date",
+    "join_hints": "Joins to customers on customer_id, to vendor_payments on booking_id, to packages on package.",
+    "not_for": null,
     "columns": [
       {
         "name": "booking_id",
@@ -101,6 +105,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "customer_id",
@@ -197,6 +205,10 @@
     "refresh_cadence": "daily",
     "certified": true,
     "llm_notes": "A quote is not a sale. Use bookings for anything about revenue or events.",
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "quote_id",
@@ -266,6 +278,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "package_code",
@@ -321,12 +337,16 @@
     "table_name": "bookings_old",
     "table_type": "BASE TABLE",
     "description": "Superseded by sales_final.bookings. Frozen after the 2025 migration and not maintained. Do not use for any current question.",
-    "owner": null,
-    "domain": null,
-    "grain": null,
+    "owner": "group:data-team@example.com",
+    "domain": "bookings",
+    "grain": "one booking per event, as recorded before the 2025 migration",
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": "sales_final.bookings",
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": "Any current question. Frozen in 2025 and no longer loaded.",
     "columns": [
       {
         "name": "booking_ref",
@@ -371,8 +391,7 @@
     ],
     "golden_queries": [],
     "gaps": [
-      "3 of 4 columns have no description",
-      "no owner"
+      "3 of 4 columns have no description"
     ]
   },
   {
@@ -387,6 +406,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "payment_id",
@@ -451,6 +474,10 @@
     "refresh_cadence": "weekly",
     "certified": true,
     "llm_notes": "Reference data only. For anything about money paid, use vendor_payments.",
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "vendor_id",
@@ -523,6 +550,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "venue_id",
@@ -582,6 +613,10 @@
     "refresh_cadence": "daily",
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "shift_id",
@@ -647,6 +682,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "event_month",
@@ -701,12 +740,16 @@
     "table_name": "v_vendor_spend_by_month",
     "table_type": "VIEW",
     "description": "Vendor spend summed by month. Already aggregated: one row per vendor per month.",
-    "owner": null,
-    "domain": null,
-    "grain": null,
-    "refresh_cadence": null,
-    "certified": false,
+    "owner": "group:ops-team@example.com",
+    "domain": "operations",
+    "grain": "one row per vendor per month",
+    "refresh_cadence": "daily",
+    "certified": true,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": "Per-payment or per-booking questions. Already summed by month, so individual payments are gone.",
     "columns": [
       {
         "name": "paid_month",
@@ -744,9 +787,7 @@
       }
     ],
     "golden_queries": [],
-    "gaps": [
-      "no owner"
-    ]
+    "gaps": []
   },
   {
     "full_name": "your-gcp-project.marketing_final.campaigns",
@@ -760,6 +801,10 @@
     "refresh_cadence": "weekly",
     "certified": true,
     "llm_notes": "Budget is approved, not spent. Use ad_spend for what actually went out.",
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "campaign_id",
@@ -823,6 +868,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "spend_date",
@@ -894,6 +943,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "session_id",
@@ -959,6 +1012,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "campaign_id",
@@ -1020,6 +1077,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "lead_id",
@@ -1068,6 +1129,10 @@
     "refresh_cadence": null,
     "certified": false,
     "llm_notes": null,
+    "superseded_by": null,
+    "preferred_date_column": null,
+    "join_hints": null,
+    "not_for": null,
     "columns": [
       {
         "name": "event_id",
